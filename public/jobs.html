@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veylane Jobs — AI, Automation, Virtual Assistant, Executive Assistant & Social Media Jobs</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<script src="header.js"></script>
+<section id="hero"><canvas></canvas><div class="wrap">
+<h1>Find your <span>next job.</span></h1>
+<p>Browse AI, automation, virtual assistant, executive assistant and social media jobs.</p>
+<form id="searchForm"><label><i data-i="search"></i><input type="search" id="query" aria-label="Keywords" placeholder="Job title, keyword, or company"></label><label><i data-i="map-pin"></i><input type="search" id="place" aria-label="Location" placeholder="Any location" list="locations"><datalist id="locations"></datalist></label><button class="primary">Search jobs</button></form>
+</div></section>
+<div class="wrap tracks" role="navigation" aria-label="Job collections"><button data-tab="">All jobs</button><button data-tab="africa">Africa</button><button data-tab="sponsorship">Sponsorship</button><div class="jobActions"><button id="sources"><i data-i="layers"></i>Sources</button><button id="saveQuery"><i data-i="bookmark-plus"></i>Save search</button></div></div>
+<div id="scope" class="wrap"></div><main class="wrap"><aside><div class="row"><strong><i data-i="sliders-horizontal"></i>Filters</strong><button class="link" id="reset">Clear all</button></div><div id="options"></div></aside>
+<section class="results">
+<div class="row tools"><h2><span id="heading">All jobs</span><span id="count"></span></h2>
+<button id="mobile" aria-label="Toggle filters"><i data-i="sliders-horizontal"></i></button>
+<label class="sort"><span>Sort by</span><select id="order" aria-label="Sort results"><option>Recommended</option><option>Newest</option><option>Company</option></select><i data-i="chevron-down"></i></label>
+<div id="view"><button id="list" class="active" aria-label="List view"><i data-i="list"></i></button><button id="grid" aria-label="Grid view"><i data-i="layout-grid"></i></button></div></div>
+<div id="searches"></div><div id="cards"></div><button id="more">Show more jobs</button>
+</section></main>
+<footer class="siteFooter">
+<div class="wrap footerMain">
+<div class="footerBrand"><a href="/">Veylane Jobs</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div>
+<div class="footerLinks"><a href="jobs.html">Find jobs</a><a href="jobs.html?africa">Africa</a><a href="jobs.html?sponsorship">Sponsorship</a><a href="jobs.html?saved">Saved jobs</a><a href="jobs.html?sources">Sources</a></div>
+</div>
+</footer>
+<dialog><button aria-label="Close" id="close"><i data-i="x"></i></button><section id="detail"></section></dialog>
+<script src="roles.js"></script><script src="feed.js"></script><script src="icons.js"></script><script src="app.js"></script>
+</html>

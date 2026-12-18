@@ -1,0 +1,16 @@
+# Veylane Jobs
+
+Veylane Jobs covers AI, business workflow automation, virtual and executive assistance, and social media management. Search accepts VA, EA and SMM. Pavago and Jobgether supply worldwide assistant and social media postings alongside African tech openings.
+
+Run `python3 server.py` with Python 3.11+ and open http://localhost:3000. No dependencies or keys are required. Set PORT to change the port. The server checks for a refresh on startup and imports hourly while running. Open pages check for updates every minute and when brought back into view. The preview pauses when the workspace sleeps. Run `python3 server.py --sync` for a manual import.
+
+Sources include public Ashby and Greenhouse company postings, one YC engineering listings page, Arbeitnow, Remote OK and hiring posts from n8n and Make community RSS feeds. Coverage is partial. Data can lag employer pages. Automated title rules can miss or misclassify roles. Community gigs are unverified. Check the linked post for availability, location, currency, compensation and eligibility. Employer data is displayed as supplied. YC ages are approximate. Cards omit undisclosed fields. Sources shows cached feeds if a refresh fails. Deduplication uses URLs and normalized company, title and location. Recommended ordering favors freshness, complete details, company variety and variety across all eight job categories.
+
+Bookmarks and saved searches use local browser storage. The preview server includes a source download at /download.zip. Before a public launch use a production server, remove the download handler, review feed terms, company logo rights and attribution requirements, and add moderation for community posts. Inter and Lucide licenses are included.
+
+The homepage is at / and the board is at /jobs.html. Use ?africa or ?sponsorship on the board to open those collections. Africa includes explicit African locations, Canonical listings for EMEA or worldwide, and explicit worldwide n8n community requests. It describes advertised work locations, not nationality or individual eligibility. The sponsorship rule requires positive employer wording, which may be conditional. Check the original posting. Regional feeds include Pavago, JobRack, Jobgether and Canonical. Homepage photos are from Pexels (3769021, 3184360, 1181359, 3861958, 3184465, 3756679, 3184291, 4050315). The employer strip includes Simple Icons marks.
+
+A successful source refresh replaces the previous listings, including when the source is empty. Listings with a closed status or a past structured deadline are removed. Community posts age out after 45 days. When a feed fails, unexpired listings remain for up to 24 hours from the last successful check. A rolling feed can drop an older job that is still open. Closures that the source has not reported may remain visible. For continuous refresh, run the server on an always-on host.
+
+## Vercel
+Deploy from the project root. The public directory is static. The Python function at /api/jobs reuses the last snapshot for one hour and refreshes on demand. Vercel can serve the cached result during revalidation. No always-on process or API key is needed. On a cold start the bundled snapshot can provide initial results for up to 24 hours after its timestamp. The local development download route is not deployed.
