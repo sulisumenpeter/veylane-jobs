@@ -171,3 +171,13 @@ details label{line-height:1.35}
 @media(min-width:821px) and (max-width:1220px){header .wrap #nav{gap:14px;font-size:13px}header .wrap .actions{gap:12px}header .wrap #home{font-size:21px}header .actions .saved{padding:12px;font-size:0;gap:0}header #nav .sessionLink{padding:9px 12px}}
 @media(min-width:821px) and (max-width:970px){header .wrap #nav{gap:10px}header #nav .sessionLink svg{display:none}header #nav .sessionLink{padding:8px}header .wrap #home{font-size:19px}}
 @media(max-width:820px){#nav .sessionLink{align-self:center}.sessionCta{align-items:flex-start;flex-direction:column;gap:18px}}
+#nav .sessionLink{height:auto;font-weight:530;font-size:inherit}
+.sessionOptions{display:flex;gap:10px;flex-wrap:wrap;flex-shrink:0}
+.sessionOptions a{font-size:14px;font-weight:620;padding:14px 20px;border-radius:32px}
+.sessionCta .sessionEmail{background:transparent;border:1px solid #9acbc6;color:white}
+.sessionDialog .sessionOptions{margin:22px 0}
+.sessionDialog .sessionOptions a{background:var(--tint);color:var(--brand)}
+.sessionDialog .sessionOptions .whatsapp,.sessionDialog .sessionOptions a:only-child{background:var(--deep);color:var(--lime)}
+.sessionDialog .sessionOptions a:hover{box-shadow:0 0 0 2px var(--brand)}
+.sessionDialog p a{display:inline;color:var(--brand)}
+@media(max-width:400px){.sessionOptions a{font-size:13px;padding:12px 14px}}
