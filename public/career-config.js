@@ -5,7 +5,8 @@ export const career = {
   email: 'sulisumenpeter.tech@gmail.com',
   whatsapp: '2347032779814', // Country code and number, digits only
   adviser: {
-    name: 'Peter Sulisumen',
+    name: 'Sulisumen Peter',
+    headshot: 'sulisumen-peter.jpg',
     intro: 'Peter offers one-on-one support for your job search. Share a role you’re considering or a challenge you’ve run into, and ask Peter which service would suit your goal.',
     experience: '',
     qualifications: ''

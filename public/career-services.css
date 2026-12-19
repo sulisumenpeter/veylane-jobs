@@ -35,6 +35,7 @@
 #career-services .cs-resources .cs-links a { padding-inline: 13px }
 #career-services .cs-info { display: grid; grid-template-columns: 2fr 3fr; gap: 6%; align-items: start }
 #career-services .cs-adviser { background: var(--tint); border-radius: 22px; padding: clamp(24px,3.5vw,44px) }
+#career-services .cs-headshot { display: block; width: 108px; height: 108px; object-fit: cover; border-radius: 50%; margin-bottom: 20px; box-shadow: 0 0 0 4px var(--paper) }
 #career-services .cs-adviser .cs-links a:last-child { background: var(--paper) }
 #career-services .cs-info h2 { font-size: clamp(26px,2.6vw,34px); margin-bottom: 18px }
 #career-services .cs-faq details { border-bottom: 1px solid var(--line) }

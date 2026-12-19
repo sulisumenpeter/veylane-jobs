@@ -73,6 +73,14 @@ for (const item of career.resources) {
 }
 
 const adviser = career.adviser
+if (adviser.headshot) {
+  const portrait = element("img", "", "cs-headshot")
+  portrait.alt = adviser.name
+  portrait.width = portrait.height = 108
+  portrait.loading = "lazy"
+  portrait.src = adviser.headshot
+  find(".cs-adviser").prepend(portrait)
+}
 find('#cs-name').textContent = adviser.name
 find('.cs-bio').append(element('p', adviser.intro))
 for (const [label, value] of [['Experience', adviser.experience], ['Qualifications', adviser.qualifications]]) {
