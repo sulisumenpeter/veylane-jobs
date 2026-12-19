@@ -5,6 +5,7 @@
 <title>Veylane Jobs — AI, Automation, Virtual Assistant, Executive Assistant & Social Media Jobs</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="career-services.css">
 <body>
 <script src="header.js"></script>
 <section class="intro"><div class="wrap split">
@@ -24,6 +25,55 @@
 <section class="soft"><div class="wrap split feature"><img loading="lazy" src="team.jpg" alt="Team discussing a project"><div><div class="kicker">International careers</div><h2>Find roles within reach</h2><p>Explore jobs open to applicants based in Africa or check which employers offer visa sponsorship for a move abroad.</p><a href="jobs.html?africa"><i data-i="globe"></i> Jobs open to Africa <i data-i="arrow-right"></i></a><a href="jobs.html?sponsorship"><i data-i="briefcase-business"></i> Visa sponsorship <i data-i="arrow-right"></i></a></div></div></section>
 <section class="wrap section"><div class="kicker">Featured jobs</div><div class="row"><h2>Open roles to explore</h2><a class="pillLink" href="jobs.html">View all <i data-i="arrow-right"></i></a></div><div id="featured"></div></section>
 <section class="soft"><div class="wrap section"><div class="kicker">Career guides</div><h2>Plan your next move</h2><div id="guides"></div></div></section>
+<div id="career-services">
+  <section class="wrap cs-block" aria-labelledby="cs-title">
+    <div class="cs-kicker">Career development</div>
+    <div class="cs-head">
+      <h2 id="cs-title">Get support with your next step</h2>
+      <a class="cs-jobs" href="jobs.html">Browse free jobs <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </div>
+    <p>Choose a service to ask about pricing and availability. Searching and applying for jobs is free.</p>
+    <ul class="cs-list">
+      <li data-service="consultation"><h3>One-on-one career consultation</h3><p>Talk through a career decision and leave with a clear next step for your job search.</p></li>
+      <li data-service="assessment"><h3>Career assessment</h3><p>Match your interests, skills and experience to roles worth exploring.</p></li>
+      <li data-service="cv"><h3>CV and resume optimisation</h3><p>Make your achievements easier to spot and format your CV for applicant tracking systems (ATS).</p></li>
+      <li data-service="linkedin"><h3>LinkedIn profile optimisation</h3><p>Refine your headline, summary and experience so recruiters can find your most relevant skills.</p></li>
+      <li data-service="interview"><h3>Interview preparation</h3><p>Practise in a mock interview and get feedback on how to explain your work with specific examples.</p></li>
+      <li data-service="transition"><h3>Career transition guidance</h3><p>Map your existing experience to AI, technology or digital roles and plan your first move.</p></li>
+      <li data-service="skills"><h3>Skill-gap analysis</h3><p>Compare your skills with a target role and build a personal learning plan in priority order.</p></li>
+      <li data-service="remote"><h3>Remote work guidance</h3><p>Assess international openings and show employers how you work across time zones.</p></li>
+      <li data-service="training"><h3>AI and digital skills training</h3><p>Practise using AI and digital tools on everyday tasks such as research, reporting and automation.</p></li>
+      <li data-service="mentorship"><h3>Career mentorship</h3><p>Set professional goals, review your progress and adjust your plan with ongoing support.</p></li>
+    </ul>
+  </section>
+  <section class="cs-learn" aria-labelledby="cs-learning-title" hidden>
+    <div class="wrap cs-block">
+      <div class="cs-kicker">Learning resources</div>
+      <h2 id="cs-learning-title">Build skills at your own pace</h2>
+      <ul class="cs-resources"></ul>
+    </div>
+  </section>
+  <div class="wrap cs-block cs-info">
+    <section class="cs-adviser" aria-labelledby="cs-name" hidden>
+      <div class="cs-kicker">Meet your career adviser</div>
+      <h2 id="cs-name"></h2>
+      <div class="cs-bio"></div>
+      <div class="cs-contact"></div>
+    </section>
+    <section class="cs-faq" aria-labelledby="cs-questions">
+      <h2 id="cs-questions">Frequently asked questions</h2>
+      <details><summary>Do I need to pay to apply for a job?</summary><p>No. You can browse the job board and follow application links for free. Career services are optional.</p></details>
+      <details><summary>How do I book a session?</summary><p>Choose a service and send your enquiry by WhatsApp or email. Include your preferred times and time zone. Your appointment is confirmed once you receive a reply agreeing on a time.</p></details>
+      <details><summary>How much do services cost?</summary><p>Ask for the price, what’s included and payment instructions before you commit. Veylane Jobs does not collect card details.</p></details>
+      <details><summary>What should I prepare?</summary><p>Bring a target job description, a recent CV if relevant and one question you want to answer. Remove sensitive personal and employer information from any examples.</p></details>
+      <details><summary>Does a session guarantee a job or visa?</summary><p>No. Advice can help you prepare. Employers make hiring decisions and immigration authorities decide visa applications.</p></details>
+    </section>
+  </div>
+  <section class="wrap cs-quotes" aria-labelledby="cs-feedback" hidden>
+    <h2 id="cs-feedback">Client feedback</h2>
+  </section>
+</div>
+<script type="module" src="career-services.js"></script>
 <footer class="siteFooter">
 <div class="wrap footerMain">
 <div class="footerBrand"><a href="/">Veylane Jobs</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div>
