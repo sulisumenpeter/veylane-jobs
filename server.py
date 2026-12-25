@@ -48,7 +48,7 @@ def ashby(key,name):
     for j in get('https://api.ashbyhq.com/posting-api/job-board/'+key+'?includeCompensation=true')['jobs']:
         if j.get('isListed') is False: continue
         pay=(j.get('compensation') or {}).get('compensationTierSummary') or ''
-        yield job(j['title'],name,j['jobUrl'],j['location'],date(j['publishedAt']),{'FullTime':'Full-time','PartTime':'Part-time','Intern':'Internship'}.get(j['employmentType'],j['employmentType']),{'OnSite':'On-site'}.get(j.get('workplaceType'),j.get('workplaceType')),pay.split('•')[0].strip(),j.get('descriptionPlain') or '',key,expires=deadline(j))
+        yield job(j['title'],name,j['jobUrl'],j['location'],date(j['publishedAt']),{'FullTime':'Full-time','PartTime':'Part-time','Intern':'Internship'}.get(j['employmentType'],j['employmentType']),{'OnSite':'On-site'}.get(j.get('workplaceType'),j.get('workplaceType')),pay.split('•')[0].strip(),j.get('descriptionPlain') or '',key if key in companies else '',expires=deadline(j))
 for key,name in companies.items():feeds[name]=lambda k=key,n=name:ashby(k,n)
 african=re.compile(r"\b(?:Africa|Algeria|Angola|Benin|Botswana|Burkina Faso|Burundi|Cabo Verde|Cape Verde|Cameroon|Central African Republic|Chad|Comoros|Congo|Côte d.Ivoire|Ivory Coast|Djibouti|Egypt|Equatorial Guinea|Eritrea|Eswatini|Ethiopia|Gabon|Gambia|Ghana|Guinea|Kenya|Lesotho|Liberia|Libya|Madagascar|Malawi|Mali|Mauritania|Mauritius|Morocco|Mozambique|Namibia|Niger|Nigeria|Rwanda|São Tomé|Senegal|Seychelles|Sierra Leone|Somalia|Sudan|Tanzania|Togo|Tunisia|Uganda|Zambia|Zimbabwe|Lagos|Nairobi|Cape Town|Johannesburg|Accra|Cairo|Kampala|Kigali|Casablanca)\b",re.I)
 def greenhouse(key,name):
@@ -283,6 +283,112 @@ def myjobmag(domain,country):
 for domain,country in [('com','Nigeria'),('co.ke','Kenya'),('co.za','South Africa')]:
     feeds['MyJobMag '+country]=lambda d=domain,c=country:myjobmag(d,c)
 
+# Smaller product teams publish directly through Ashby.
+product_teams={
+    'openart':'OpenArt','langchain':'LangChain','vapi':'Vapi',
+    'lovable':'Lovable','deepgram':'Deepgram','modal':'Modal','baseten':'Baseten',
+    'harvey':'Harvey','render':'Render','sentry':'Sentry','firecrawl':'Firecrawl',
+    'clickhouse':'ClickHouse','attio':'Attio','fal-ai':'fal','dust':'Dust',
+    'apify':'Apify','gorgias':'Gorgias','1password':'1Password','notion':'Notion'
+}
+for slug,label in product_teams.items():
+    feeds[label]=lambda k=slug,n=label:ashby(k,n)
+
+boards={
+    'MoAIJobs':'https://www.moaijobs.com/ai-jobs.rss',
+    'AIJobs.com':'https://www.aijobs.com/rss/jobs',
+    'Jobspresso':'https://jobspresso.co/feed/?post_type=job_listing',
+    'NoDesk':'https://nodesk.co/remote-jobs/index.xml',
+    'Startup Jobs':'https://startup.jobs/feeds/jobs',
+    'HotNigerianJobs':'https://www.hotnigerianjobs.com/feed/',
+}
+
+def nigeria_details(url):
+    if not url.startswith('https://www.hotnigerianjobs.com/hotjobs/'):return
+    page=get(url)
+    if re.search('this job (?:has expired|is closed)',page,re.I):return
+    for block in re.findall(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>',page,re.S):
+        if 'JobPosting' not in block:continue
+        data=json.loads(block,strict=False)  # Job descriptions include literal line breaks.
+        if isinstance(data,dict) and data.get('@type')=='JobPosting':return data
+
+def board_jobs(name):
+    rows=ET.fromstring(get(boards[name])).findall('.//item')
+    for row in rows:
+        title=html.unescape(row.findtext('title') or '').strip()
+        company=html.unescape(row.findtext('{*}company') or '').strip()
+        loc=clean_body(row.findtext('{*}location'))
+        mode=''
+        url=(row.findtext('link') or '').strip()
+        raw=row.findtext('{*}encoded') or row.findtext('description') or ''
+        stamp=row.findtext('pubDate')
+        if not stamp or not url:continue
+        try:
+            if name=='AIJobs.com':
+                posted=int(datetime.datetime.fromisoformat(stamp).replace(tzinfo=datetime.timezone.utc).timestamp())
+            else:posted=int(parsedate_to_datetime(stamp).timestamp())
+        except (ValueError,TypeError,OverflowError):continue
+        if name=='Jobspresso':
+            company,_,loc=clean_body(row.findtext('{*}creator')).partition('⚲')
+            mode='Remote'
+        elif company:title=title.removesuffix(' at '+company)
+        else:title,_,company=title.rpartition(' at ')
+        if not title or not company:continue
+        if re.search(r'\brobot\b|autonomous (?:vehicles?|systems)|vehicle (?:software|pose)|electronic design automation',title,re.I):continue
+        if name=='Startup Jobs' and '\n\n' in raw:
+            loc=raw.rsplit('\n\n',1)[1].split('·')[0].strip()
+            if len(loc)>90:loc=''
+        if name=='NoDesk':mode='Remote'
+        expires=0
+        if name=='HotNigerianJobs':
+            if not any(re.search(pattern,title,re.I) for _,pattern in rules):continue
+            try:
+                details=nigeria_details(url)
+                if not details:continue
+                posted=date(details['datePosted'])
+                expires=deadline(details)
+                state=details['jobLocation']['address'].get('addressRegion')
+                loc=', '.join(filter(None,[state,'Nigeria']))
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):continue
+        body=clean_body(raw)
+        j=job(title,company.strip(),url,loc.strip(),posted,mode=mode,description=body,expires=expires)
+        # A bare remote label is insufficient. Look for explicit worldwide wording.
+        if loc.strip().lower()=='remote':
+            evidence=global_statement.search(body)
+            if evidence and not restricted.search(title+' '+body):
+                j.update(location='Africa-wide' if 'africa' in evidence[0].lower() else 'Worldwide',
+                         mode='Remote',reachEvidence=evidence[0])
+        yield j
+for board in boards:feeds[board]=lambda name=board:board_jobs(name)
+
+def founder_posts():
+    base='https://hn.algolia.com/api/v1/'
+    stories=get(base+'search_by_date?tags=story,author_whoishiring')['hits']
+    for story in stories:
+        if story.get('author')!='whoishiring' or not (story.get('title') or '').startswith('Ask HN: Who is hiring?'):continue
+        if time.time()-story['created_at_i']>MAX_AGE+7*86400:continue
+        # Only top-level employer announcements. Replies often come from applicants.
+        for post in get(base+'items/'+story['objectID'])['children']:
+            raw=post.get('text') or ''
+            if not raw or post.get('deleted') or post.get('dead') or not post.get('author') or re.search(r'\b(?:seeking work|for hire|commission only|position filled|no longer hiring|applications? closed|hiring (?:is )?closed)\b',raw,re.I):continue
+            header=clean_body(raw.split('<p>',1)[0]).strip('* ')
+            parts=[v.strip() for v in header.split('|')]
+            if len(parts)<3 or not 1<len(parts[0])<65 or len(header)>500:continue
+            company=re.sub(r'\s*\(?https?://.*','',parts[0]).strip().rstrip(' (')
+            if not company:continue
+            roles=[p for p in parts[1:] if len(p)<=110 and re.search(r'\b(?:engineers?|engineering|leads?|developers?|architects?|scientists?|researchers?|specialists?|managers?|assistants?|head of)\b',p,re.I)
+                   and any(re.search(pattern,p,re.I) for _,pattern in rules)]
+            if not roles:continue
+            places=[p for p in parts[1:] if p not in roles and len(p)<=80 and not re.search(
+                r'https?://|\$|@|full[ -]time|part[ -]time|contract|equity|salary|apply|visa',p,re.I)]
+            location=next((p for p in places if re.search(r'\b(?:remote|hybrid|onsite|on-site)\b',p,re.I)),'See posting')
+            if len(places)==1 and location=='See posting':location=places[0]
+            kind=next((k for k in ('Full-time','Part-time','Contract') if k.lower() in header.lower()),'')
+            url='https://news.ycombinator.com/item?id='+str(int(post['id']))
+            yield job(' / '.join(roles),company,url,location,post['created_at_i'],kind,
+                      description=header+'\n\nOpen the original hiring post for requirements and application instructions.')
+feeds['Hacker News · Who is hiring?']=founder_posts
+
 def collect(name):
     jobs=[]
     try:
@@ -300,6 +406,8 @@ def collect(name):
                     j.update(category=cat,source=name)
                     eligibility(j)
                     if name in ('Himalayas','We Work Remotely','Real Work From Anywhere') and not j.get('reachEvidence'):break
+                    # Keep the combined serverless feed small after checking the full text.
+                    if name in boards:j['description']=j['description'][:1700].rstrip()+('…' if len(j['description'])>1700 else '')
                     jobs.append(j)
                     break
         print(name,len(jobs),flush=True)

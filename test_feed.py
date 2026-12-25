@@ -38,3 +38,38 @@ class FreshnessTests(unittest.TestCase):
             server.prune(data, clock.return_value)
             self.assertFalse(data['jobs'])
             self.assertEqual(data['sources']['Test']['count'], 0)
+
+
+class IndependentSourceTests(unittest.TestCase):
+    now = 1800000000
+
+    def test_board_location_and_freshness(self):
+        def item(title, age, text):
+            stamp = server.datetime.datetime.fromtimestamp(
+                self.now-age, server.datetime.timezone.utc).strftime('%a, %d %b %Y %H:%M:%S GMT')
+            return f"""<item><title>{title} at Example</title><job:company>Example</job:company>
+            <job:location>Remote</job:location><pubDate>{stamp}</pubDate>
+            <link>https://example.org/job</link><description>{text}</description></item>"""
+
+        rss = ('<rss xmlns:job="urn:job"><channel>'
+               + item('AI Engineer', 10, 'Work from anywhere in the world')
+               + item('ML Engineer', 10, 'Work from anywhere. Must reside in France.')
+               + item('AI Researcher', server.MAX_AGE, 'Remote')
+               + item('Industrial Automation Engineer', 10, 'Remote')
+               + '</channel></rss>')
+        with patch.object(server, 'get', return_value=rss), patch.object(server.time, 'time', return_value=self.now):
+            jobs = server.collect('MoAIJobs')
+        self.assertEqual([(j['title'], j['region']) for j in jobs],
+                         [('AI Engineer', 'Worldwide'), ('ML Engineer', '')])
+
+    def test_founder_post_excludes_applicants_and_replies(self):
+        story = dict(author='whoishiring', title='Ask HN: Who is hiring? (January)',
+                     objectID='100', created_at_i=self.now)
+        post = dict(id=101, author='founder', created_at_i=self.now,
+                    text='Example | AI Engineer | Remote (US) | Full-time')
+        thread = {'children': [dict(post, children=[post]), dict(post, deleted=True),
+                               dict(post, text='Seeking work | AI Engineer | Remote')]}
+        with patch.object(server, 'get', side_effect=[{'hits':[story]},thread]), patch.object(server.time, 'time', return_value=self.now):
+            jobs = list(server.founder_posts())
+        self.assertEqual([j['url'] for j in jobs], ['https://news.ycombinator.com/item?id=101'])
+        self.assertEqual(jobs[0]['location'], 'Remote (US)')
