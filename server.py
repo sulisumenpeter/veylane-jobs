@@ -297,7 +297,6 @@ for slug,label in product_teams.items():
 boards={
     'MoAIJobs':'https://www.moaijobs.com/ai-jobs.rss',
     'AIJobs.com':'https://www.aijobs.com/rss/jobs',
-    'Jobspresso':'https://jobspresso.co/feed/?post_type=job_listing',
     'NoDesk':'https://nodesk.co/remote-jobs/index.xml',
     'Startup Jobs':'https://startup.jobs/feeds/jobs',
     'HotNigerianJobs':'https://www.hotnigerianjobs.com/feed/',
@@ -328,10 +327,7 @@ def board_jobs(name):
                 posted=int(datetime.datetime.fromisoformat(stamp).replace(tzinfo=datetime.timezone.utc).timestamp())
             else:posted=int(parsedate_to_datetime(stamp).timestamp())
         except (ValueError,TypeError,OverflowError):continue
-        if name=='Jobspresso':
-            company,_,loc=clean_body(row.findtext('{*}creator')).partition('⚲')
-            mode='Remote'
-        elif company:title=title.removesuffix(' at '+company)
+        if company:title=title.removesuffix(' at '+company)
         else:title,_,company=title.rpartition(' at ')
         if not title or not company:continue
         if re.search(r'\brobot\b|autonomous (?:vehicles?|systems)|vehicle (?:software|pose)|electronic design automation',title,re.I):continue
@@ -360,6 +356,20 @@ def board_jobs(name):
                          mode='Remote',reachEvidence=evidence[0])
         yield j
 for board in boards:feeds[board]=lambda name=board:board_jobs(name)
+
+def hn_jobs():
+    # These are standalone announcements, separate from the monthly hiring thread.
+    for item in get('https://hn.algolia.com/api/v1/search_by_date?tags=job&hitsPerPage=100')['hits']:
+        headline=html.unescape(item.get('title') or '')
+        match=re.fullmatch(r'(.{2,65}?) is hiring (?:an? |for |[–—-] )?(.+)',headline,re.I)
+        if not match:continue
+        company,title=match.groups()
+        if not re.search(r'engineer|developer|architect|scientist|researcher|specialist|manager|assistant|head of',title,re.I):continue
+        url=item.get('url') or 'https://news.ycombinator.com/item?id='+str(int(item['objectID']))
+        location=re.search(r' in ([A-Z][A-Za-z ,.-]{1,45})$',title)
+        yield job(title,company,url,location[1] if location else 'See posting',item['created_at_i'],
+                  description=headline+'\n\nRead the original announcement for requirements and how to apply.')
+feeds['Hacker News Jobs']=hn_jobs
 
 def founder_posts():
     base='https://hn.algolia.com/api/v1/'
