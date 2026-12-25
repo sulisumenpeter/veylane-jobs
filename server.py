@@ -37,7 +37,7 @@ def deadline(raw):
 def job(title,company,url,location,posted,kind='',mode='',pay='',description='',logo='',expires=0):
     return dict(expires=expires,title=html.unescape(title.strip()),company=company,url=url,location=location or 'Location unspecified',posted=posted,kind=kind,mode=mode or ('Remote' if 'remote' in location.lower() else 'Hybrid' if 'hybrid' in location.lower() else ''),pay=pay or '',description=description.strip(),logo=logo)
 
-companies={'openai':'OpenAI','n8n':'n8n','cohere':'Cohere','elevenlabs':'ElevenLabs','ramp':'Ramp','perplexity':'Perplexity','zapier':'Zapier'}
+companies={'supabase':'Supabase','openai':'OpenAI','n8n':'n8n','cohere':'Cohere','elevenlabs':'ElevenLabs','ramp':'Ramp','perplexity':'Perplexity','zapier':'Zapier'}
 def ashby(key,name):
     for j in get('https://api.ashbyhq.com/posting-api/job-board/'+key+'?includeCompensation=true')['jobs']:
         if j.get('isListed') is False: continue
@@ -65,15 +65,79 @@ def jobgether():
         yield job(j['text'],'Jobgether',j['hostedUrl'],loc,j['createdAt']//1000,j['categories'].get('commitment',''),j.get('workplaceType','').capitalize(),description=j.get('descriptionPlain') or '',expires=deadline(j))
 feeds['Jobgether']=jobgether
 
+from urllib.parse import quote
+
+def clean_body(raw):
+    return ' '.join(html.unescape(re.sub('<[^>]*>', ' ', raw or '')).split())
+
+global_statement=re.compile(r'\b(?:location\s*:\s*(?:remote\s*[-–—|,]\s*)?(?:worldwide|global)|work from anywhere(?: in the world)?|anywhere in the world|anywhere in Africa)\b',re.I)
+restricted=re.compile(
+    r'\b(?:excluding|except|excludes?|ineligible|not available in|not open to|not eligible|only in|travel and work from anywhere|work from anywhere for|work from anywhere up to|restricted to|only (?:available|open|hiring|hire|accepting|applicants|candidates|residents|people)|'
+    r'(?:must|need to|required to|should) (?:be )?(?:based|located|reside|live|work|authorized)|'
+    r'(?:based|reside|located|authorized to work|eligible to work|right to work) in|'
+    r'(?:cannot|can.t|do not|unable to) (?:hire|employ|accept)|'
+    r'(?:US[A]?|UK|EU|Canada|India|Europe|Americas|EMEA|APAC|Africa) only|'
+    r'(?:remote|location)\s*[:|–—-]\s*(?:Americas|Europe|USA?|United States|United Kingdom|EU|Canada|India|UK|LATAM|EMEA|APAC)|'
+    r'(?:limited|subject) to (?:local|country|geographic)|time ?zone restrictions?)\b',re.I)
+
+def listing_expiry(row,body):
+    expiry=int(row.get('expiryDate') or 0)
+    # Reposted vacancies can have a newer feed expiry than the actual closing date.
+    match=re.search(r'\b(?:deadline|closing date)\s*:\s*(\d{1,2} [a-z]+ \d{4})\b',body,re.I)
+    if match:
+        try:
+            end=deadline({'closingDate':datetime.datetime.strptime(match[1],'%d %B %Y').date().isoformat()})
+            return min(expiry or end,end)
+        except ValueError:pass
+    return expiry
+
+def himalayas():
+    queries=['AI','machine learning','automation','social media manager','executive assistant','virtual assistant']
+    def search(term):
+        try:
+            return get('https://himalayas.app/jobs/api/search?q='+quote(term)+'&worldwide=true')['jobs']
+        except (OSError,ValueError,KeyError) as error:
+            print('Himalayas',term,error,flush=True)
+    with ThreadPoolExecutor(3) as pool:
+        pages=list(pool.map(search,queries))
+    if not any(page is not None for page in pages):raise ValueError('No search responses')
+    for page in pages:
+        for row in page or []:
+            zones=row.get('timezoneRestrictions')
+            if row.get('locationRestrictions')!=[] or (zones and not set(range(-1,5)).issubset(zones)):continue
+            body=clean_body(row['description'])
+            match=global_statement.search(body)
+            if not match:continue
+            loc='Africa-wide' if 'africa' in match[0].lower() else 'Worldwide'
+            j=job(row['title'],row['companyName'],row['applicationLink'],loc,int(row['pubDate']),row.get('employmentType','').replace(' Time','-time'),'Remote',description=body,expires=listing_expiry(row,body))
+            j['reachEvidence']=match[0]
+            yield j
+feeds['Himalayas']=himalayas
+
+def weworkremotely():
+    for row in ET.fromstring(get('https://weworkremotely.com/remote-jobs.rss')).findall('.//item'):
+        if row.findtext('region')!='Anywhere in the World' or row.findtext('country') or row.findtext('state'):continue
+        company,_,title=row.findtext('title').partition(':')
+        if not title:continue
+        end=row.findtext('expires_at')
+        yield job(title,company,row.findtext('link'),'Anywhere in the World',int(parsedate_to_datetime(row.findtext('pubDate')).timestamp()),(row.findtext('type') or '').replace('-Time','-time'),'Remote',description=clean_body(row.findtext('description')),expires=int(parsedate_to_datetime(end).timestamp()) if end else 0)
+feeds['We Work Remotely']=weworkremotely
+
 def eligibility(j):
     text=' '.join(j['description'].split())
     offer=re.search(r"\b(?:we (?:do |can |will )?sponsor (?:work )?visas|we (?:offer|provide) (?:work )?visa sponsorship|visa sponsorship (?:is )?available)\b[^.]{0,150}\.",text,re.I)
     negative=re.search(r"(?:cannot|can.t|do not|unable to|will not|not eligible for|without|no) (?:provide |offer |require |requiring )?(?:visa |immigration )?sponsor|visa sponsorship (?:is )?not",text,re.I)
     j['sponsor']=offer[0] if offer and not negative else ''
     loc=j['location']
-    if african.search(loc):j['region']='Africa'
-    elif j['source']=='Canonical' and re.search('EMEA|Worldwide',loc):j['region']='Regional'
-    elif j['source']=='n8n Community' and 'anywhere in the world' in j['title'].lower():j['region']='Worldwide'
+    evidence=j.pop('reachEvidence',loc)
+    if j['source'].endswith(' Community') and loc=='Worldwide':evidence=j['title']
+    broad=re.fullmatch(r'(?:Home based - |Remote, )?(?:Worldwide|Global|Anywhere in the World|Africa-wide|Anywhere in Africa)',loc,re.I)
+    if broad and (j['mode']=='Remote' or j['source'] in ('Canonical','n8n Community')) and not restricted.search(j['title']+' '+text):
+        j['region']='Africa-wide' if 'africa' in loc.lower() else 'Worldwide'
+        j['reachEvidence']=evidence
+        j['mode']='Remote'
+    elif not broad and african.search(loc):j['region']='Africa'
+    elif j['source']=='Canonical' and 'EMEA' in loc:j['region']='Regional'
     else:j['region']=''
     j['description']=j['description'][:4500]
 feeds['Anthropic']=lambda:greenhouse('anthropic','Anthropic')
@@ -93,7 +157,7 @@ def arbeit():
 feeds['Arbeitnow']=arbeit
 def remote():
     for j in get('https://remoteok.com/api')[1:]:
-        yield job(j['position'],j['company'],j['url'],j['location'] or 'Worldwide',int(j['epoch']),mode='Remote',description=html.unescape(re.sub('<[^>]*>',' ',j['description'])),expires=deadline(j))
+        yield job(j['position'],j['company'],j['url'],j['location'] or 'Location unspecified',int(j['epoch']),mode='Remote',description=html.unescape(re.sub('<[^>]*>',' ',j['description'])),expires=deadline(j))
 feeds['Remote OK']=remote
 from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
@@ -136,6 +200,7 @@ def collect(name):
                     if cat=='AI Engineering' and not re.search('engineer|develop|scientist|architect|programmer|technician',t):cat='AI Product & Operations'
                     j.update(category=cat,source=name)
                     eligibility(j)
+                    if name in ('Himalayas','We Work Remotely') and not j.get('reachEvidence'):break
                     jobs.append(j)
                     break
         print(name,len(jobs),flush=True)

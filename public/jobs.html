@@ -15,7 +15,9 @@
 <form id="searchForm"><label><i data-i="search"></i><input type="search" id="query" aria-label="Keywords" placeholder="Job title, keyword, or company"></label><label><i data-i="map-pin"></i><input type="search" id="place" aria-label="Location" placeholder="Any location" list="locations"><datalist id="locations"></datalist></label><button class="primary">Search jobs</button></form>
 </div></section>
 <div class="wrap tracks" role="navigation" aria-label="Job collections"><button data-tab="">All jobs</button><button data-tab="africa">Africa</button><button data-tab="sponsorship">Sponsorship</button><div class="jobActions"><button id="sources"><i data-i="layers"></i>Sources</button><button id="saveQuery"><i data-i="bookmark-plus"></i>Save search</button></div></div>
-<div id="scope" class="wrap"></div><main class="wrap"><aside><div class="row"><strong><i data-i="sliders-horizontal"></i>Filters</strong><button class="link" id="reset">Clear all</button></div><div id="options"></div></aside>
+<div id="scope" class="wrap"></div>
+<div class="wrap" id="africaOptions" hidden><label><input type="checkbox" id="regional"> Also show country-specific and EMEA jobs</label></div>
+<main class="wrap"><aside><div class="row"><strong><i data-i="sliders-horizontal"></i>Filters</strong><button class="link" id="reset">Clear all</button></div><div id="options"></div></aside>
 <section class="results">
 <div class="row tools"><h2><span id="heading">All jobs</span><span id="count"></span></h2>
 <button id="mobile" aria-label="Toggle filters"><i data-i="sliders-horizontal"></i></button>

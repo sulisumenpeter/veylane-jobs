@@ -198,3 +198,5 @@ details label{line-height:1.35}
  .siteFooter{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
  html{scroll-padding-bottom:76px}
 }
+#africaOptions label{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--brand);font-weight:600;cursor:pointer}
+#africaOptions input{width:18px;height:18px;accent-color:var(--brand);flex:none}

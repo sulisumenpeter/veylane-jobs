@@ -40,11 +40,22 @@ function filters(selected=[]){
  if(key==='mode')values.sort((a,b)=>a==='Remote'?-1:b==='Remote'?1:0)
  return '<details '+(['category','mode'].includes(key)?'open':'')+'><summary>'+name+icon('chevron-down')+'</summary>'+values.map(v=>'<label><input type="checkbox" name="'+key+'" value="'+esc(v)+'">'+esc(v)+'<small></small></label>').join('')+'</details>'
  }).join('')
- $('#locations').innerHTML=[...new Set(jobs.map(j=>j.location.split(/[,;/]/)[0].trim()))].sort().map(l=>'<option value="'+esc(l)+'"></option>').join('')
+ $('#locations').innerHTML=[...new Set(countries.concat(jobs.map(j=>j.location.split(/[,;/]/)[0].trim())))].sort().map(l=>'<option value="'+esc(l)+'"></option>').join('')
+}
+const countries="Algeria|Angola|Benin|Botswana|Burkina Faso|Burundi|Cabo Verde|Cameroon|Central African Republic|Chad|Comoros|Republic of the Congo|Democratic Republic of the Congo|Côte d’Ivoire|Djibouti|Egypt|Equatorial Guinea|Eritrea|Eswatini|Ethiopia|Gabon|Gambia|Ghana|Guinea|Guinea-Bissau|Kenya|Lesotho|Liberia|Libya|Madagascar|Malawi|Mali|Mauritania|Mauritius|Morocco|Mozambique|Namibia|Niger|Nigeria|Rwanda|São Tomé and Príncipe|Senegal|Seychelles|Sierra Leone|Somalia|South Africa|South Sudan|Sudan|Tanzania|Togo|Tunisia|Uganda|Western Sahara|Zambia|Zimbabwe".split('|')
+const normalizePlace=value=>value.normalize('NFD').toLowerCase().replace(/[^a-z]/g,'')
+const africaNames=new Set([...countries,'Africa','Cape Verde','Ivory Coast','Swaziland','The Gambia','Congo','DRC','DR Congo','Congo Kinshasa','Congo Brazzaville','Republic of Congo','Democratic Republic of Congo','Sao Tome & Principe'].map(normalizePlace))
+function matchesPlace(j,place){
+ if(!place)return true
+ if(j.reachEvidence&&africaNames.has(normalizePlace(place)))return true
+ const location=(j.location+' '+j.mode).toLowerCase()
+ if(place.toLowerCase()==='niger')return /\bniger\b/.test(location)
+ return location.includes(place.toLowerCase())
 }
 let tab=''
-function state(){return {tab,query:q.value.trim(),place:p.value.trim(),checks:all('aside input:checked').map(c=>[c.name,c.value])}}
+function state(){return {tab,regional:tab==='africa'&&$('#regional').checked,query:q.value.trim(),place:p.value.trim(),checks:all('aside input:checked').map(c=>[c.name,c.value])}}
 function restore(s={}){
+ $('#regional').checked=!!s.regional
  q.value=s.query||'';p.value=s.place||''
  all('aside input').forEach(c=>c.checked=s.checks?.some(([k,v])=>k===c.name&&v===c.value)||false)
  render()
@@ -54,10 +65,11 @@ function page(s,params={}){
  tab=params.tab||''
  restore(params)
 }
-const scopes={africa:'Roles listing an African location, EMEA, or worldwide hiring. Check the listed country and work authorization requirements before applying.',sponsorship:'These employers explicitly mention visa sponsorship. Eligibility depends on the role, location and candidate. Open a job to read the employer’s wording.'}
+const scopes={africa:'Remote jobs advertised as worldwide or open across Africa. Check the original posting for hiring and work authorisation requirements in your country.',sponsorship:'These employers explicitly mention visa sponsorship. Eligibility depends on the role, location and candidate. Open a job to read the employer’s wording.'}
 all('[data-tab]').forEach(b=>b.onclick=()=>page(false,{...state(),tab:b.dataset.tab}))
 $('#reset').onclick=()=>restore()
 $('#options').onchange=()=>render()
+$('#regional').onchange=()=>render()
 $('#order').onchange=()=>render()
 $('#more').onclick=()=>{limit+=15;render(false)}
 $('#mobile').onclick=()=>$('aside').classList.toggle('show')
@@ -72,26 +84,28 @@ function identity(j,book){
  return '<div class="identity"><div class="logo">'+(j.logo?'<img alt="" src="logos/'+j.logo+'.png">':esc(j.company.slice(0,2).toUpperCase()))+'</div><div><h3>'+(book?'<button>'+esc(j.title)+'</button>':esc(j.title))+'</h3><div class="meta"><b>'+esc(j.company)+'</b><em></em>'+icon('map-pin')+esc(j.location)+'</div></div>'+(book?'<button class="book '+(saved.includes(j.url)?'on':'')+'" aria-label="'+label+'" title="'+label+'">'+icon('bookmark')+'</button>':'')+'</div><div class="tags">'+[['cat',j.category],['',j.kind],['mode',j.mode],['pay',j.pay],['pay',j.sponsor?'Visa sponsorship':'']].map(([c,v])=>v?'<span class="'+c+'">'+esc(v)+'</span>':'').join('')+'<time>'+age(j.posted)+'</time></div>'
 }
 function show(j){
- modal(identity(j,false)+(j.sponsor?'<blockquote><strong>Visa sponsorship</strong>'+esc(j.sponsor)+'</blockquote>':'')+'<p>Via '+esc(j.source)+' · '+(j.posted?new Date(j.posted*1000).toLocaleDateString():'Date unavailable')+'</p><a class="primary" target="_blank" rel="noopener" href="'+esc(j.url)+'">View job & apply '+icon('arrow-up-right')+'</a><p>'+esc(j.description||'See the original listing for responsibilities, requirements and application details.')+(j.description.length>=4490?'…':'')+'</p>')
+ modal(identity(j,false)+(j.reachEvidence?'<blockquote><strong>Location in the listing</strong>“'+esc(j.reachEvidence)+'” · Confirm that the employer can hire where you live.</blockquote>':'')+(j.sponsor?'<blockquote><strong>Visa sponsorship</strong>'+esc(j.sponsor)+'</blockquote>':'')+'<p>Via '+esc(j.source)+' · '+(j.posted?new Date(j.posted*1000).toLocaleDateString():'Date unavailable')+'</p><a class="primary" target="_blank" rel="noopener" href="'+esc(j.url)+'">View job & apply '+icon('arrow-up-right')+'</a><p>'+esc(j.description||'See the original listing for responsibilities, requirements and application details.')+(j.description.length>=4490?'…':'')+'</p>')
 }
 function render(reset=true){
  if(reset)limit=15
  let s=state(),checks={}
  for(let [k,v] of s.checks)(checks[k]??=[]).push(v)
  const match=(j,except)=>Object.entries(checks).every(([k,vals])=>k===except||vals.includes(j[k]))
- const scope=tab==='africa'?j=>j.region:tab==='sponsorship'?j=>j.sponsor:()=>true
+ const scope=tab==='africa'?j=>j.reachEvidence||(s.regional&&j.region):tab==='sponsorship'?j=>j.sponsor:()=>true
  all('[data-tab]').forEach(b=>b.classList.toggle('selected',!savedOnly&&tab===b.dataset.tab))
+ $('#africaOptions').hidden=tab!=='africa'
  $('#scope').textContent=scopes[tab]||''
  const params=new URLSearchParams()
  if(tab)params.set(tab,'')
  if(savedOnly)params.set('saved','')
+ if(s.regional)params.set('regional','1')
  if(s.query)params.set('q',s.query)
  if(s.place)params.set('place',s.place)
  for(const [k,v] of s.checks)params.append(k,v)
  history.replaceState(null,'',location.pathname+(params.size?'?'+params:''))
  highlightNav()
  const searchMatch=matchesSearch(s.query)
- const base=jobs.filter(j=>scope(j)&&(!savedOnly||saved.includes(j.url))&&(j.location+' '+j.mode).toLowerCase().includes(s.place.toLowerCase())&&searchMatch(j))
+ const base=jobs.filter(j=>scope(j)&&(!savedOnly||saved.includes(j.url))&&matchesPlace(j,s.place)&&searchMatch(j))
  all('aside input').forEach(c=>c.nextElementSibling.textContent=base.filter(j=>j[c.name]===c.value&&match(j,c.name)).length)
  let results=base.filter(j=>match(j))
  const score=j=>j.posted+86400*((j.pay?2:0)+(j.logo?1:0)+(j.mode?1:0)+(j.kind?1:0))
@@ -109,7 +123,7 @@ function render(reset=true){
   }
   results=first.concat(rest)
  }else results.sort((a,b)=>order==='Newest'?b.posted-a.posted:a.company.localeCompare(b.company))
- $('#heading').textContent=savedOnly?'Saved jobs':s.query||s.place||s.checks.length?'Results':'All jobs'
+ $('#heading').textContent=savedOnly?'Saved jobs':s.query||s.place||s.checks.length?'Results':tab==='africa'&&!s.regional?'Across Africa':'All jobs'
  $('#count').textContent=results.length
  $('#more').hidden=results.length<=limit
  $('#cards').innerHTML=results.slice(0,limit).map(j=>'<article>'+identity(j,true)+'</article>').join('')||'<p>'+(savedOnly&&!saved.length?'Bookmark a job to see it here.':'No matching jobs. Try another keyword or clear your filters.')+'</p>'
@@ -122,7 +136,7 @@ function render(reset=true){
  $('#searches').innerHTML=savedOnly&&searches.length?'<strong>Saved searches</strong>'+searchRows():''
  bindSearches($('#searches'))
 }
-function nameOf(s){return [s.tab,s.query,s.place,...s.checks.map(c=>c[1])].filter(Boolean).join(' · ')||'All jobs'}
+function nameOf(s){return [s.tab,s.regional?'Including regional jobs':'',s.query,s.place,...s.checks.map(c=>c[1])].filter(Boolean).join(' · ')||'All jobs'}
 function searchRows(){return searches.map((s,i)=>'<div class="row"><button class="link" data-run="'+i+'">'+esc(nameOf(s))+'</button><button aria-label="Delete search" data-delete="'+i+'">'+icon('trash')+'</button></div>').join('')}
 function bindSearches(box){
  box.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{dialog.close();page(false,searches[b.dataset.run])})
@@ -159,7 +173,7 @@ watchFeed(next=>{
   else if(dialog.open&&$('#detail .source'))$('#sources').click()
  }else{
  const u=new URLSearchParams(location.search)
- page(u.has('saved'),{tab:u.has('africa')?'africa':u.has('sponsorship')?'sponsorship':'',query:u.get('q'),place:u.get('place'),checks:[...u].filter(([k])=>Object.hasOwn(groups,k))})
+ page(u.has('saved'),{tab:u.has('africa')?'africa':u.has('sponsorship')?'sponsorship':'',regional:u.has('regional'),query:u.get('q'),place:u.get('place'),checks:[...u].filter(([k])=>Object.hasOwn(groups,k))})
  if(u.has('sources'))$('#sources').click()
  if(u.has('job')){
   const j=jobs.find(j=>j.url===u.get('job'))
