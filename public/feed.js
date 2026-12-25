@@ -7,6 +7,7 @@ function watchFeed(update,unavailable){
   const counts=new Map()
   const jobs=snapshot.jobs.filter(job=>{
    const source=snapshot.sources[job.source]
+   if(!job.posted||job.posted>now||now-job.posted>=30*86400)return false
    if((job.expires&&job.expires<=now)||now-source.last>=86400)return false
    counts.set(job.source,(counts.get(job.source)||0)+1)
    return true

@@ -7,7 +7,7 @@ from pathlib import Path
 os.chdir(Path(__file__).parent)
 feeds={}
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'VeylaneJobs/1.0'}),timeout=90 if 'jobgether' in url else 25) as response:
+    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'VeylaneJobs/1.0'}),timeout=90 if 'jobgether' in url else 5 if 'myjobmag.' in url else 12 if 'himalayas.app' in url or 'jobs.workable.com' in url else 25) as response:
         body=response.read().decode()
         return json.loads(body) if body.lstrip().startswith(('{','[')) else body
 def date(s):
@@ -15,6 +15,12 @@ def date(s):
 
 HOUR=3600
 STALE_LIMIT=24*HOUR
+MAX_AGE=30*24*HOUR
+
+def current(j,now):
+    posted=j.get("posted") or 0
+    return posted>0 and now-MAX_AGE<posted<=now and (not j.get("expires") or j["expires"]>now)
+
 
 def deadline(raw):
     """Use source timestamps. Date-only deadlines include the entire UTC day."""
@@ -49,7 +55,7 @@ def greenhouse(key,name):
     query='?content=true' if key in ('anthropic','canonical') else ''
     for j in get('https://boards-api.greenhouse.io/v1/boards/'+key+'/jobs'+query)['jobs']:
         body=html.unescape(re.sub('<[^>]*>',' ',html.unescape(j.get('content') or '')))
-        yield job(j['title'],name,j['absolute_url'],j['location']['name'],date(j['first_published']),description=re.sub(r'\s+',' ',body),logo=key.replace('scaleai','scale'),expires=deadline(j))
+        yield job(j['title'],name,j['absolute_url'],j['location']['name'],date(j['first_published']),description=re.sub(r'\s+',' ',body),logo=key.replace('scaleai','scale') if key not in employers else '',expires=deadline(j))
 feeds['Canonical']=lambda:greenhouse('canonical','Canonical')
 def workable(slug,name):
     for j in get('https://apply.workable.com/api/v1/widget/accounts/'+slug)['jobs']:
@@ -61,7 +67,7 @@ feeds['JobRack']=lambda:workable('jobrack','JobRack')
 def jobgether():
     for j in get('https://api.lever.co/v0/postings/jobgether?mode=json'):
         loc=j['categories'].get('location') or ''
-        if not african.search(loc) and not support_role(j['text']):continue
+        if not loc and not support_role(j['text']):continue
         yield job(j['text'],'Jobgether',j['hostedUrl'],loc,j['createdAt']//1000,j['categories'].get('commitment',''),j.get('workplaceType','').capitalize(),description=j.get('descriptionPlain') or '',expires=deadline(j))
 feeds['Jobgether']=jobgether
 
@@ -70,7 +76,7 @@ from urllib.parse import quote
 def clean_body(raw):
     return ' '.join(html.unescape(re.sub('<[^>]*>', ' ', raw or '')).split())
 
-global_statement=re.compile(r'\b(?:location\s*:\s*(?:remote\s*[-–—|,]\s*)?(?:worldwide|global)|work from anywhere(?: in the world)?|anywhere in the world|anywhere in Africa)\b',re.I)
+global_statement=re.compile(r'\b(?:global \(remote\)(?=\s|$)|remote, from anywhere|open worldwide|location\s*:\s*(?:remote\s*[-–—|,]\s*)?(?:worldwide|global)|work from anywhere(?: in the world)?|anywhere in the world|anywhere in Africa)(?!\w)',re.I)
 restricted=re.compile(
     r'\b(?:excluding|except|excludes?|ineligible|not available in|not open to|not eligible|only in|travel and work from anywhere|work from anywhere for|work from anywhere up to|restricted to|only (?:available|open|hiring|hire|accepting|applicants|candidates|residents|people)|'
     r'(?:must|need to|required to|should) (?:be )?(?:based|located|reside|live|work|authorized)|'
@@ -80,38 +86,65 @@ restricted=re.compile(
     r'(?:remote|location)\s*[:|–—-]\s*(?:Americas|Europe|USA?|United States|United Kingdom|EU|Canada|India|UK|LATAM|EMEA|APAC)|'
     r'(?:limited|subject) to (?:local|country|geographic)|time ?zone restrictions?)\b',re.I)
 
-def listing_expiry(row,body):
-    expiry=int(row.get('expiryDate') or 0)
-    # Reposted vacancies can have a newer feed expiry than the actual closing date.
-    match=re.search(r'\b(?:deadline|closing date)\s*:\s*(\d{1,2} [a-z]+ \d{4})\b',body,re.I)
-    if match:
-        try:
-            end=deadline({'closingDate':datetime.datetime.strptime(match[1],'%d %B %Y').date().isoformat()})
-            return min(expiry or end,end)
-        except ValueError:pass
+def listing_expiry(expiry,body):
+    """Prefer an earlier employer deadline over the board's automatic expiry."""
+    if re.search(r'\b(?:this (?:job|role|vacancy|position) (?:is |has )?(?:expired|closed|filled)|we are no longer accepting applications|applications (?:are )?closed)\b',body,re.I):
+        return 1
+    dates=re.findall(
+        r'\b(?:deadline(?: to apply)?|closing date)\s*:\s*'
+        r'(\d{4}-\d{2}-\d{2}|(?:\d{1,2}(?:st|nd|rd|th)? [a-z]+|[a-z]+ \d{1,2}(?:st|nd|rd|th)?)[, ]+\d{4})\b',
+        body,re.I)
+    for value in dates:
+        value=re.sub(r'(?<=\d)(?:st|nd|rd|th)\b','',value,flags=re.I)
+        value=' '.join(value.replace(',',' ').split())
+        for fmt in ('%Y-%m-%d','%d %B %Y','%B %d %Y','%d %b %Y','%b %d %Y'):
+            try:
+                day=datetime.datetime.strptime(value,fmt).date()
+            except ValueError:continue
+            end=deadline({'closingDate':day.isoformat()})
+            expiry=min(expiry or end,end)
+            break
     return expiry
 
-def himalayas():
-    queries=['AI','machine learning','automation','social media manager','executive assistant','virtual assistant']
-    def search(term):
-        try:
-            return get('https://himalayas.app/jobs/api/search?q='+quote(term)+'&worldwide=true')['jobs']
+def search_pages(urls):
+    def search(url):
+        try:return get(url)['jobs']
         except (OSError,ValueError,KeyError) as error:
-            print('Himalayas',term,error,flush=True)
+            print('Search unavailable',url,error,flush=True)
     with ThreadPoolExecutor(3) as pool:
-        pages=list(pool.map(search,queries))
+        pages=list(pool.map(search,urls))
     if not any(page is not None for page in pages):raise ValueError('No search responses')
     for page in pages:
-        for row in page or []:
-            zones=row.get('timezoneRestrictions')
-            if row.get('locationRestrictions')!=[] or (zones and not set(range(-1,5)).issubset(zones)):continue
-            body=clean_body(row['description'])
-            match=global_statement.search(body)
-            if not match:continue
-            loc='Africa-wide' if 'africa' in match[0].lower() else 'Worldwide'
-            j=job(row['title'],row['companyName'],row['applicationLink'],loc,int(row['pubDate']),row.get('employmentType','').replace(' Time','-time'),'Remote',description=body,expires=listing_expiry(row,body))
-            j['reachEvidence']=match[0]
-            yield j
+        yield from page or []
+
+def workable_search():
+    terms=['virtual assistant','executive assistant','social media manager','workflow automation',
+           'automation specialist','n8n','AI engineer','machine learning','AI trainer','AI developer',
+           'AI specialist','artificial intelligence','AI researcher','AI consultant','AI architect','AI solutions']
+    for row in search_pages(['https://jobs.workable.com/api/v1/jobs?query='+quote(term) for term in terms]):
+        if row.get('state')!='published':continue
+        places=[loc for loc in row.get('locations') or [] if loc!='TELECOMMUTE']
+        body=clean_body(' '.join(row.get(k) or '' for k in ('description','requirementsSection','benefitsSection')))
+        yield job(row['title'],row['company']['title'],row['url'],' / '.join(places),date(row['created']),
+                  row.get('employmentType') or '',(row.get('workplace') or '').capitalize(),
+                  description=body,expires=deadline(row))
+feeds['Workable']=workable_search
+
+def himalayas():
+    queries=['AI','machine learning','automation','social media manager','executive assistant','virtual assistant',
+             'AI trainer','AI evaluator','AI engineer','AI developer','AI automation','n8n','workflow','LLM','AI rater']
+    urls=['https://himalayas.app/jobs/api/search?q='+quote(term)+'&worldwide=true' for term in queries]
+    urls.extend(urls[0]+'&page='+str(page) for page in range(2,6))
+    for row in search_pages(urls):
+        zones=row.get('timezoneRestrictions')
+        if row.get('locationRestrictions')!=[] or (zones and not set(range(-1,5)).issubset(zones)):continue
+        body=clean_body(row['description'])
+        match=global_statement.search(body)
+        if not match:continue
+        loc='Africa-wide' if 'africa' in match[0].lower() else 'Worldwide'
+        j=job(row['title'],row['companyName'],row['applicationLink'],loc,int(row['pubDate']),row.get('employmentType','').replace(' Time','-time'),'Remote',description=body,expires=int(row.get("expiryDate") or 0))
+        j['reachEvidence']=match[0]
+        yield j
 feeds['Himalayas']=himalayas
 
 def weworkremotely():
@@ -139,7 +172,7 @@ def eligibility(j):
     elif not broad and african.search(loc):j['region']='Africa'
     elif j['source']=='Canonical' and 'EMEA' in loc:j['region']='Regional'
     else:j['region']=''
-    j['description']=j['description'][:4500]
+    j['description']=j['description'][:2500 if j['source'] in ('Jobgether','Workable') else 4500]
 feeds['Anthropic']=lambda:greenhouse('anthropic','Anthropic')
 feeds['Scale AI']=lambda:greenhouse('scaleai','Scale AI')
 
@@ -169,9 +202,9 @@ def community(name,slug,logo):
         if not re.search(r'\bhiring\b|looking to hire|specialist needed|looking for an? (?:n8n|automation|make.com) (?:expert|developer|engineer)',title,re.I): continue
         if re.search(r'for hire|unpaid|commission|closed|playwright|\bfilled\b|no longer hiring',title+' '+text[:300],re.I):continue
         stamp=int(parsedate_to_datetime(item.findtext('pubDate')).timestamp())
-        if time.time()-stamp>45*86400:continue
+        if time.time()-stamp>=MAX_AGE:continue
         kind=next((k for k in ['Part-time','Full-time','Freelance','Contract','Fixed price'] if k.lower() in title.lower()),'')
-        yield job(re.sub(r'^\[?hiring\]?[: \-]*','',title,flags=re.I),name,item.findtext('link'),'Worldwide' if 'anywhere in the world' in title.lower() else 'See posting',stamp,kind,'Remote' if 'remote' in title.lower() else '',description='Community posting. Verify the client and terms before sharing personal details.\n\n'+text.strip(),logo=logo,expires=stamp+45*86400)
+        yield job(re.sub(r'^\[?hiring\]?[: \-]*','',title,flags=re.I),name,item.findtext('link'),'Worldwide' if 'anywhere in the world' in title.lower() else 'See posting',stamp,kind,'Remote' if 'remote' in title.lower() else '',description='Community posting. Verify the client and terms before sharing personal details.\n\n'+text.strip(),logo=logo,expires=stamp+MAX_AGE)
 feeds['n8n Community']=lambda:community('n8n Community','n8n.io/c/jobs/13','n8n')
 feeds['Make Community']=lambda:community('Make Community','make.com/c/hire-a-pro/50','make')
 support_rules=[
@@ -185,6 +218,71 @@ rules=support_rules+[
 ('Machine Learning',r'machine learning|\bml\b|mlops|deep learning|computer vision|\bnlp\b|reinforcement learning'),
 ('AI Research',r'research (engineer|scientist|lead)|ai research|alignment research'),
 ('AI Engineering',r'\b(ai|genai|llms?|agentic|artificial intelligence|generative ai|prompt engineer|model training|model inference)\b')]
+# Employer boards expose the first publication date independently of later edits.
+employers={
+    'gitlab':'GitLab','stripe':'Stripe','grafanalabs':'Grafana Labs','databricks':'Databricks',
+    'twilio':'Twilio','reddit':'Reddit','instacart':'Instacart','elastic':'Elastic',
+    'coreweave':'CoreWeave','dropbox':'Dropbox','cloudflare':'Cloudflare','lyft':'Lyft',
+    'pinterest':'Pinterest','duolingo':'Duolingo','affirm':'Affirm','figma':'Figma',
+    'mongodb':'MongoDB','nebius':'Nebius','geotab':'Geotab','samsara':'Samsara',
+    'waymo':'Waymo','tripadvisor':'Tripadvisor','roblox':'Roblox','togetherai':'Together AI',
+    'robinhood':'Robinhood','asana':'Asana','spacex':'SpaceX','dataiku':'Dataiku'
+}
+for slug,label in employers.items():
+    feeds[label]=lambda k=slug,n=label:greenhouse(k,n)
+feeds['Pearl Talent']=lambda:workable('pearltalent','Pearl Talent')
+
+def nomads():
+    for row in get('https://www.workingnomads.com/api/exposed_jobs/'):
+        yield job(row['title'],row['company_name'],row['url'],row['location'],date(row['pub_date']),
+                  mode='Remote',description=clean_body(row['description']))
+feeds['Working Nomads']=nomads
+
+def anywhere():
+    # The feed's image URLs contain unescaped ampersands. Omit those unused tags.
+    rss=get('https://www.realworkfromanywhere.com/rss.xml')
+    for row in ET.fromstring(re.sub(r'<enclosure [^>]+>','',rss)).findall('.//item'):
+        company=row.findtext('author')
+        title=row.findtext('title').removesuffix(' at '+company)
+        body=clean_body(row.findtext('description'))
+        evidence=global_statement.search(body)
+        if not evidence:continue
+        stamp=int(parsedate_to_datetime(row.findtext('pubDate')).timestamp())
+        j=job(title,company,row.findtext('link'),'Worldwide',stamp,mode='Remote',description=body)
+        j['reachEvidence']=evidence[0]
+        yield j
+feeds['Real Work From Anywhere']=anywhere
+
+def myjobmag(domain,country):
+    base='https://www.myjobmag.'+domain
+    links={}
+    # Check the individual JobPosting data. Search results omit years and deadlines.
+    for term in ('virtual-assistant','executive-assistant','social-media-manager','machine-learning','artificial-intelligence'):
+        try:page=get(base+'/jobs-by-title/'+term)
+        except OSError:continue
+        for path in re.findall(r'href="(/job/[\w-]+)"',page)[:3]:
+            links[base+path]=None
+    if not links:raise ValueError('No job links available')
+    for url in links:
+        try:
+            page=get(url)
+            if re.search(r'(?:this job has expired|applications? (?:are|is) closed|this vacancy is closed)',page,re.I):continue
+            for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>',page,re.S):
+                if 'JobPosting' not in block:continue
+                row=json.loads(block)
+                if row.get('@type')!='JobPosting':continue
+                locations=row.get('jobLocation') or []
+                if isinstance(locations,dict):locations=[locations]
+                cities=[l['address'].get('addressLocality') for l in locations]
+                loc=', '.join(dict.fromkeys(filter(None,cities+[country])))
+                yield job(row['title'],row['hiringOrganization']['name'],url,loc,date(row['datePosted']),
+                          mode='Remote' if row.get('jobLocationType')=='TELECOMMUTE' else '',
+                          description=clean_body(row['description']),expires=deadline(row))
+                break
+        except (OSError,KeyError,ValueError,TypeError,AttributeError):continue
+for domain,country in [('com','Nigeria'),('co.ke','Kenya'),('co.za','South Africa')]:
+    feeds['MyJobMag '+country]=lambda d=domain,c=country:myjobmag(d,c)
+
 def collect(name):
     jobs=[]
     try:
@@ -193,14 +291,15 @@ def collect(name):
             if re.search(r"robotics?|industrial|factory automation|manufacturing|plc\b|mechatronic|autonomous driving|self.driving|test automation|automation test|selenium|warehouse automation|hardware automation|controls engineer",t.replace("robotic process automation","")):continue
             if re.search(r"sales development representative|account director|recruiter|sales manager|senior counsel|supply chain|cost management",t):continue
             if re.search(r'\b(?:role|position|job|vacancy) (?:is |has been )?(?:closed|filled|expired)\b|\bno longer accepting applications\b|^\[(?:closed|filled|expired)\]',t):continue
-            if not j['url'].startswith('https://') or j['posted']>time.time()+86400:continue
+            j['expires']=listing_expiry(j['expires'],j['description'])
+            if not j['url'].startswith('https://') or not current(j,time.time()):continue
             for cat,pattern in rules:
                 if cat=='AI Research' and name not in ['OpenAI','Cohere','Anthropic','Scale AI','Perplexity','ElevenLabs','Cursor'] and 'ai' not in t:continue
                 if re.search(pattern,t) or (cat=='Workflow Automation' and name.endswith(' Community') and re.search(r'auto(mation|mated)|n8n|workflow|make \+',t)):
                     if cat=='AI Engineering' and not re.search('engineer|develop|scientist|architect|programmer|technician',t):cat='AI Product & Operations'
                     j.update(category=cat,source=name)
                     eligibility(j)
-                    if name in ('Himalayas','We Work Remotely') and not j.get('reachEvidence'):break
+                    if name in ('Himalayas','We Work Remotely','Real Work From Anywhere') and not j.get('reachEvidence'):break
                     jobs.append(j)
                     break
         print(name,len(jobs),flush=True)
@@ -222,7 +321,7 @@ def prune(data,now):
     for source in data['sources'].values():source['count']=0
     for j in data['jobs']:
         source=data['sources'][j['source']]
-        if j.get('expires') and j['expires']<=now:continue
+        if not current(j,now):continue
         if now-source['last']>=STALE_LIMIT:continue
         source['count']+=1
         active.append(j)
@@ -233,7 +332,7 @@ def prune(data,now):
 def build_feed(old):
     data=dict(jobs=[],sources={})
     seen=set()
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(9) as pool:
         for name,batch in zip(feeds,pool.map(collect,feeds)):
             ok=batch is not None
             now=int(time.time())
@@ -243,7 +342,7 @@ def build_feed(old):
                 if now-last>=STALE_LIMIT:continue
                 batch=[j for j in old['jobs'] if j['source']==name]
             for j in batch:
-                if j.get('expires') and j['expires']<=now:continue
+                if not current(j,now):continue
                 key=tuple(re.sub(r'\W','',j[k].lower()) for k in ('title','company','location'))
                 if key in seen or j['url'] in seen:continue
                 seen.update((key,j['url']))
