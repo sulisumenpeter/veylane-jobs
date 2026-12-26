@@ -1,6 +1,6 @@
 // Keep the last snapshot through brief outages, but never extend a known deadline.
 function watchFeed(update,unavailable){
- const url='/api/jobs?view='+(document.querySelector?.('#featured')?'home':'board')
+ const url='/api/jobs?view=cards'
  let snapshot,busy=false,offset=0,lastVersion
  const nowSeconds=()=>Math.floor((Date.now()+offset)/1000)
  function accept(feed){
@@ -46,7 +46,7 @@ function watchFeed(update,unavailable){
    accept(next)
    if(typeof caches!=='undefined'){
     // Save only public feed data, with no searches or bookmarks.
-    caches.open('veylane-v1').then(c=>c.put(url,new Response(raw))).catch(()=>{})
+    caches.open('veylane-v2').then(c=>c.put(url,new Response(raw))).catch(()=>{})
    }
   }catch(err){
    if(!snapshot)unavailable(err)
@@ -57,7 +57,7 @@ function watchFeed(update,unavailable){
  setTimeout(async()=>{
   if(snapshot||typeof caches==='undefined')return
   try{
-   const cached=await (await caches.open('veylane-v1')).match(url)
+   const cached=await (await caches.open('veylane-v2')).match(url)
    if(!cached||snapshot)return
    const feed=await cached.json()
    if(!snapshot&&nowSeconds()-feed.updated<86400)accept(feed)

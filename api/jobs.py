@@ -28,14 +28,14 @@ class handler(BaseHTTPRequestHandler):
                 return
             body = feed_bytes(feed, view)
             until = feed['updated'] + HOUR
-            if view not in ('view=home', 'view=board'):
+            if view not in ('view=cards', 'view=board'):
                 # The public API must expire at the first known removal. Site views
                 # also enforce all removals locally before rendering, even offline.
                 for job in feed['jobs']:
                     until = min(until, job['posted'] + MAX_AGE, job['expires'] or until,
                                 feed['sources'][job['source']]['last'] + STALE_LIMIT)
         ttl = max(1, int(until - time.time()))
-        site = view in ('view=home', 'view=board')
+        site = view in ('view=cards', 'view=board')
         self.send_response(200)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', f'public, max-age={ttl if site else 0}, must-revalidate')

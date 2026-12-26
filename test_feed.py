@@ -141,10 +141,10 @@ class FeedViewTests(unittest.TestCase):
                           'Nigeria', 1800000000, description='Full details', expires=1800000600)
         role.update(source='Example', category='Data Entry', sponsor='Visa sponsorship available.')
         data = dict(updated=1800000000, jobs=[role], sources={'Example':dict(last=1800000000,ok=True,count=1)})
-        home = server.json.loads(server.feed_bytes(data, 'view=home'))
+        home = server.json.loads(server.feed_bytes(data, 'view=cards'))
         self.assertEqual(home['sources'],data['sources'])
         self.assertNotIn('description',home['jobs'][0])
-        self.assertIs(home['jobs'][0]['sponsor'],True)
+        self.assertEqual(home['jobs'][0]['sponsor'],role['sponsor'])
         for key in ('category','source','posted','expires','company','url','title','logo','location'):
             self.assertEqual(home['jobs'][0][key], role[key])
         for view in ('view=board',''):

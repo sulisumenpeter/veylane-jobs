@@ -563,11 +563,9 @@ def snapshot():
     return json.loads(cache.read_text()) if cache.exists() else {'updated':0,'jobs':[],'sources':{}}
 
 def feed_bytes(data, view):
-    if view=='view=home':
-        # Retain dates and source keys so featured cards and category counts
-        # can be recomputed as vacancies expire without another download.
-        keys=('title','company','category','posted','expires','location','source','logo','url')
-        rows=[{key:j[key] for key in keys} | {'sponsor':bool(j['sponsor'])} for j in data['jobs']]
+    if view=='view=cards':
+        # Both pages need the same filtering, ranking and expiration fields.
+        rows=[{k:v for k,v in job.items() if k!='description'} for job in data['jobs']]
         data=dict(data,jobs=rows)
     return json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()
 

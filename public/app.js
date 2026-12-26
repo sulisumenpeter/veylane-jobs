@@ -87,10 +87,43 @@ function identity(j,book){
  const label=saved.includes(j.url)?'Remove from saved':'Save job'
  return '<div class="identity"><div class="logo">'+(j.logo?'<img alt="" src="logos/'+j.logo+'.png">':esc(j.company.slice(0,2).toUpperCase()))+'</div><div><h3>'+(book?'<button>'+esc(j.title)+'</button>':esc(j.title))+'</h3><div class="meta"><b>'+esc(j.company)+'</b><em></em>'+icon('map-pin')+esc(j.location)+'</div></div>'+(book?'<button class="book '+(saved.includes(j.url)?'on':'')+'" aria-label="'+label+'" title="'+label+'">'+icon('bookmark')+'</button>':'')+'</div><div class="tags">'+[['cat',j.category],['',j.kind],['mode',j.mode],['pay',j.pay],['pay',j.sponsor?'Visa sponsorship':'']].map(([c,v])=>v?'<span class="'+c+'">'+esc(v)+'</span>':'').join('')+'<time>'+age(j.posted)+'</time></div>'
 }
+// Load searchable descriptions once per snapshot, off the card-rendering path.
+let detailRequest
+function loadDescriptions(){
+ if(!data||data.detailsReady||detailRequest)return
+ const batch=data
+ detailRequest=fetch('/api/jobs?view=board',{signal:AbortSignal.timeout(180000)})
+  .then(response=>{
+   if(!response.ok)throw Error('Details HTTP '+response.status)
+   return response.json()
+  }).then(full=>{
+   if(batch!==data)return
+   const descriptions=new Map(full.jobs.map(j=>[j.url,j.description]))
+   for(const j of jobs){
+    j.description=descriptions.get(j.url)||''
+    j.index+=' '+j.description.toLowerCase()
+   }
+   data.detailsReady=true
+   if(q.value.trim())render(false)
+  }).catch(()=>{if(batch===data)detailRequest=null})
+  .finally(()=>{
+   if(batch!==data)return
+   $('#cards').removeAttribute('aria-busy')
+   const active=$('#detail a.primary')?.getAttribute('href')
+   const description=$('#job-description')
+   if(dialog.open&&description)description.textContent=jobText(jobs.find(j=>j.url===active))
+   if(!data.detailsReady&&q.value.trim()&&$('#cards p'))$('#cards p').textContent='No title matches. Full descriptions are temporarily unavailable.'
+  })
+}
+function jobText(j){
+ return j?.description?j.description+(j.description.length>=4490?'…':''):'See the original listing for responsibilities, requirements and application details.'
+}
+q.addEventListener('focus',loadDescriptions)
 function show(j){
+ loadDescriptions()
  const countries=j.countries?'<details><summary>Eligible countries ('+j.countries.length+')</summary><p>'+esc(j.countries.join(', '))+'</p></details>':''
  const note=['AI Annotation','AI Training & Evaluation','AI Voice Training','Data Entry'].includes(j.category)?'<blockquote><strong>Remote role</strong>Confirm location and payment terms with the employer. Never pay to apply.</blockquote>':''
- modal(identity(j,false)+countries+(j.reachEvidence?'':note)+(j.reachEvidence?'<blockquote><strong>Location in the listing</strong>“'+esc(j.reachEvidence)+'” · Confirm that the employer can hire where you live.</blockquote>':'')+(j.sponsor?'<blockquote><strong>Visa sponsorship</strong>'+esc(j.sponsor)+'</blockquote>':'')+'<p>Via '+esc(j.source)+' · '+(j.posted?new Date(j.posted*1000).toLocaleDateString():'Date unavailable')+'</p><a class="primary" target="_blank" rel="noopener" href="'+esc(j.url)+'">View job & apply '+icon('arrow-up-right')+'</a><p>'+esc(j.description||'See the original listing for responsibilities, requirements and application details.')+(j.description.length>=4490?'…':'')+'</p>')
+ modal(identity(j,false)+countries+(j.reachEvidence?'':note)+(j.reachEvidence?'<blockquote><strong>Location in the listing</strong>“'+esc(j.reachEvidence)+'” · Confirm that the employer can hire where you live.</blockquote>':'')+(j.sponsor?'<blockquote><strong>Visa sponsorship</strong>'+esc(j.sponsor)+'</blockquote>':'')+'<p>Via '+esc(j.source)+' · '+(j.posted?new Date(j.posted*1000).toLocaleDateString():'Date unavailable')+'</p><a class="primary" target="_blank" rel="noopener" href="'+esc(j.url)+'">View job & apply '+icon('arrow-up-right')+'</a><p id="job-description" aria-live="polite">'+esc(data.detailsReady?jobText(j):'Loading description…')+'</p>')
 }
 function socialLinks(s){
  const role=s.query||s.checks.find(([key])=>key==='category')?.[1]||''
@@ -105,6 +138,7 @@ function socialLinks(s){
  return '<div class="socialSearch"><strong>Search hiring posts</strong>'+links.map(([name,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Search '+name+' in a new tab">'+name+icon('arrow-up-right')+'</a>').join('')+'</div>'
 }
 function render(reset=true){
+ if(!data)return
  if(reset)limit=15
  let s=state(),checks={}
  for(let [k,v] of s.checks)(checks[k]??=[]).push(v)
@@ -123,6 +157,9 @@ function render(reset=true){
  for(const [k,v] of s.checks)params.append(k,v)
  history.replaceState(null,'',location.pathname+(params.size?'?'+params:''))
  highlightNav()
+ const searching=s.query&&!data.detailsReady
+ if(searching)loadDescriptions()
+ $('#cards').setAttribute('aria-busy',String(!!searching))
  const searchMatch=matchesSearch(s.query)
  const base=jobs.filter(j=>scope(j)&&(!savedOnly||saved.includes(j.url))&&matchesPlace(j,s.place)&&searchMatch(j))
  // A facet's count ignores its own selections but includes all other filters.
@@ -162,7 +199,7 @@ function render(reset=true){
  $('#heading').textContent=savedOnly?'Saved jobs':s.query||s.place||s.checks.length?'Results':tab==='africa'&&!s.regional?'Across Africa':'All jobs'
  $('#count').textContent=results.length
  $('#more').hidden=results.length<=limit
- $('#cards').innerHTML=results.slice(0,limit).map(j=>'<article>'+identity(j,true)+'</article>').join('')||'<p>'+(savedOnly&&!saved.length?'Bookmark a job to see it here.':'No matching jobs. Try another keyword or clear your filters.')+'</p>'
+ $('#cards').innerHTML=results.slice(0,limit).map(j=>'<article>'+identity(j,true)+'</article>').join('')||'<p>'+(savedOnly&&!saved.length?'Bookmark a job to see it here.':searching?'Searching job descriptions…':'No matching jobs. Try another keyword or clear your filters.')+'</p>'
  all('article').forEach((el,i)=>el.onclick=e=>{
   let j=results[i]
   if(!e.target.closest('.book'))return show(j)
@@ -186,6 +223,7 @@ $('#saveQuery').onclick=()=>{
  bindSearches(dialog);render(false)
 }
 $('#sources').onclick=()=>{
+ if(!data)return
  modal('<h2>Job sources</h2>'+socialLinks(state())+'<p>Feeds refresh hourly while the server runs. Select a source to browse its jobs.</p>'+Object.entries(data.sources).map(([name,s])=>'<button class="row source" style="width:100%" data-source="'+esc(name)+'">'+esc(name)+'<small>'+(s.ok?'':s.last?'Cached · '+age(s.last)+' · ':'Unavailable · ')+s.count+' jobs</small>'+icon('arrow-up-right')+'</button>').join(''))
  all('[data-source]').forEach(b=>b.onclick=()=>{dialog.close();page(false,{checks:[['source',b.dataset.source]]});$('details:nth-child(3)').open=true})
 }
@@ -193,7 +231,9 @@ watchFeed(next=>{
  const initial=!data
  const chosen=state()
  const expanded=all('aside details').map(d=>d.open)
+ next.detailsReady=next.jobs.every(j=>typeof j.description==='string')
  data=next
+ detailRequest=null
  jobs=data.jobs
  for(let j of jobs){
   j.index=[j.title,j.category,j.category==='Workflow Automation'?'business process automation':'',j.company,j.source,j.mode,j.description].join(' ').toLowerCase()
@@ -206,6 +246,7 @@ watchFeed(next=>{
   render(false)
   const link=$('#detail a.primary')
   if(dialog.open&&link&&!jobs.some(j=>j.url===link.getAttribute('href')))modal('<h2>Listing unavailable</h2><p>This job has left the current feed.</p>')
+  else if(dialog.open&&link&&$('#job-description'))loadDescriptions()
   else if(dialog.open&&$('#detail .source'))$('#sources').click()
  }else{
  const u=new URLSearchParams(location.search)
