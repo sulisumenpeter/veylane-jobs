@@ -6,9 +6,11 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preload" href="/api/jobs?view=board" as="fetch" crossorigin>
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <body>
-<script src="header.js"></script>
+<script defer src="header.js"></script>
 <section id="hero"><canvas></canvas><div class="wrap">
 <h1>Find your <span>next job.</span></h1>
 <p>Explore remote jobs in AI annotation, model training, voice recording and data entry, plus roles in engineering, workflow automation, admin support and social media.</p>
@@ -33,5 +35,5 @@
 </div>
 </footer>
 <dialog><button aria-label="Close" id="close"><i data-i="x"></i></button><section id="detail"></section></dialog>
-<script src="roles.js"></script><script src="feed.js"></script><script src="icons.js"></script><script src="app.js"></script>
+<script defer src="roles.js"></script><script defer src="feed.js"></script><script defer src="icons.js"></script><script defer src="app.js"></script>
 </html>

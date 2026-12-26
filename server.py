@@ -562,6 +562,15 @@ cache=Path('public/jobs.json')
 def snapshot():
     return json.loads(cache.read_text()) if cache.exists() else {'updated':0,'jobs':[],'sources':{}}
 
+def feed_bytes(data, view):
+    if view=='view=home':
+        # Retain dates and source keys so featured cards and category counts
+        # can be recomputed as vacancies expire without another download.
+        keys=('title','company','category','posted','expires','location','source','logo','url')
+        rows=[{key:j[key] for key in keys} | {'sponsor':bool(j['sponsor'])} for j in data['jobs']]
+        data=dict(data,jobs=rows)
+    return json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()
+
 def publish(data):
     # Readers see either complete version, even during a manual refresh.
     with tempfile.NamedTemporaryFile('w',dir=cache.parent.parent,delete=False) as f:
@@ -621,7 +630,14 @@ def loop():
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*a,**kw):super().__init__(*a,directory='public',**kw)
     def do_GET(self):
-        if self.path=='/api/jobs':self.path='/jobs.json'
+        if self.path.partition('?')[0]=='/api/jobs':
+            body=feed_bytes(snapshot(),self.path.partition('?')[2])
+            self.send_response(200)
+            self.send_header('Content-Type','application/json; charset=utf-8')
+            self.send_header('Content-Length',str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path=='/download.zip':
             import zipfile,io
             buf=io.BytesIO()

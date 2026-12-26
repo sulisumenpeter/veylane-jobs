@@ -6,11 +6,14 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preload" href="/api/jobs?view=home" as="fetch" crossorigin>
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="landing.css">
 <link rel="stylesheet" href="career-services.css">
+<link rel="modulepreload" href="career-config.js">
 <body>
-<script src="header.js"></script>
+<script defer src="header.js"></script>
 <section class="intro"><div class="wrap split">
 <div class="pitch">
 <h1>Find your next<br><span>AI or digital job.</span></h1>
@@ -21,7 +24,7 @@
 </div>
 <div class="portrait">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath id="flower" clipPathUnits="objectBoundingBox"><path d="M.5 .13 C.12 -.18 -.18 .12 .13 .5 C-.18 .88 .12 1.18 .5 .87 C.88 1.18 1.18 .88 .87 .5 C1.18 .12 .88 -.18 .5 .13Z"/></clipPath></defs></svg>
-<img src="hero.jpg" alt="Smiling professional at a laptop">
+<img fetchpriority="high" src="hero.jpg" alt="Smiling professional at a laptop">
 <a href="jobs.html" class="total"><i data-i="briefcase-business"></i><div><strong id="total">—</strong>Open jobs</div></a>
 </div></div></section>
 <section class="brands" aria-label="Browse jobs by company"><div class="wrap"></div></section>
@@ -85,5 +88,5 @@
 </div>
 </footer>
 <dialog><button aria-label="Close" id="close"><i data-i="x"></i></button><section id="detail"></section></dialog>
-<script src="roles.js"></script><script src="feed.js"></script><script src="icons.js"></script><script src="landing.js"></script>
+<script defer src="roles.js"></script><script defer src="feed.js"></script><script defer src="icons.js"></script><script defer src="landing.js"></script>
 </body></html>

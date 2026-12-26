@@ -2,6 +2,29 @@
   "framework": null,
   "outputDirectory": "public",
   "functions": {
-    "api/jobs.py": {"maxDuration": 180, "includeFiles": "public/jobs.json"}
-  }
+    "api/jobs.py": {
+      "maxDuration": 180,
+      "includeFiles": "public/jobs.json"
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)\\.(woff2|jpg|png|svg|ico)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(css|js)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=3600"
+        }
+      ]
+    }
+  ]
 }

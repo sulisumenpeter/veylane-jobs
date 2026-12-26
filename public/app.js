@@ -35,7 +35,10 @@ function age(ts){
 const groups={mode:'Work model',category:'Job category',source:'Source',kind:'Job type',salary:'Salary'}
 function filters(selected=[]){
  $('#options').innerHTML=Object.entries(groups).map(([key,name])=>{
- const values=[...new Set(jobs.map(j=>j[key]).filter(Boolean).concat(selected.filter(([k])=>k===key).map(([,v])=>v)))].sort((a,b)=>jobs.filter(j=>j[key]===b).length-jobs.filter(j=>j[key]===a).length)
+ const counts=new Map()
+ for(const j of jobs)if(j[key])counts.set(j[key],(counts.get(j[key])||0)+1)
+ for(const [k,v] of selected)if(k===key&&!counts.has(v))counts.set(v,0)
+ const values=[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))
  if(key==='category')values.sort((a,b)=>Object.keys(fields).indexOf(a)-Object.keys(fields).indexOf(b))
  if(key==='mode')values.sort((a,b)=>a==='Remote'?-1:b==='Remote'?1:0)
  return '<details '+(['category','mode'].includes(key)?'open':'')+'><summary>'+name+icon('chevron-down')+'</summary>'+values.map(v=>'<label><input type="checkbox" name="'+key+'" value="'+esc(v)+'">'+esc(v)+'<small></small></label>').join('')+'</details>'
@@ -105,7 +108,7 @@ function render(reset=true){
  if(reset)limit=15
  let s=state(),checks={}
  for(let [k,v] of s.checks)(checks[k]??=[]).push(v)
- const match=(j,except)=>Object.entries(checks).every(([k,vals])=>k===except||vals.includes(j[k]))
+ const active=Object.entries(checks)
  $('#socialLinks').innerHTML=socialLinks(s)
  const scope=tab==='africa'?j=>j.reachEvidence||(s.regional&&j.region):tab==='sponsorship'?j=>j.sponsor:()=>true
  all('[data-tab]').forEach(b=>b.classList.toggle('selected',!savedOnly&&tab===b.dataset.tab))
@@ -122,8 +125,25 @@ function render(reset=true){
  highlightNav()
  const searchMatch=matchesSearch(s.query)
  const base=jobs.filter(j=>scope(j)&&(!savedOnly||saved.includes(j.url))&&matchesPlace(j,s.place)&&searchMatch(j))
- all('aside input').forEach(c=>c.nextElementSibling.textContent=base.filter(j=>j[c.name]===c.value&&match(j,c.name)).length)
- let results=base.filter(j=>match(j))
+ // A facet's count ignores its own selections but includes all other filters.
+ const keys=Object.keys(groups)
+ const counts=Object.fromEntries(keys.map(k=>[k,new Map()]))
+ let results=[]
+ for(const j of base){
+  let miss=null
+  for(const [k,values] of active){
+   if(values.includes(j[k]))continue
+   if(miss){miss=false;break}
+   miss=k
+  }
+  if(miss===false)continue
+  if(!miss)results.push(j)
+  for(const key of miss?[miss]:keys){
+   const map=counts[key]
+   map.set(j[key],(map.get(j[key])||0)+1)
+  }
+ }
+ all('aside input').forEach(c=>c.nextElementSibling.textContent=counts[c.name].get(c.value)||0)
  const score=j=>j.posted+86400*((j.pay?2:0)+(j.logo?1:0)+(j.mode?1:0)+(j.kind?1:0))
  const order=$('#order').value
  if(order==='Recommended'){

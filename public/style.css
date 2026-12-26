@@ -1,4 +1,4 @@
-@font-face{font-family:Inter;src:url(inter.woff2)}
+@font-face{font-family:Inter;font-display:swap;src:url(inter.woff2)}
 *{box-sizing:border-box}
 :root{--ink:#0b2525;--muted:#53696a;--line:#dce6e5;--bg:#f7faf9;--paper:white;--brand:#006c63;--tint:#dcf5ef;--green:#466313;--mint:#eff8d7;--blue:#245d83;--ice:#e9f4fc;--chip:#eff4f3}
 body{margin:0;font:14px Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
