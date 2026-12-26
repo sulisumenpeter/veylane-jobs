@@ -120,7 +120,7 @@ def search_pages(urls):
 def workable_search():
     terms=['virtual assistant','executive assistant','social media manager','workflow automation',
            'automation specialist','n8n','AI engineer','machine learning','AI trainer','AI developer',
-           'AI specialist','artificial intelligence','AI researcher','AI consultant','AI architect','AI solutions']
+           'AI specialist','artificial intelligence','AI researcher','AI consultant','AI architect','AI solutions','data entry','data annotation','audio transcription','data labeling']
     for row in search_pages(['https://jobs.workable.com/api/v1/jobs?query='+quote(term) for term in terms]):
         if row.get('state')!='published':continue
         places=[loc for loc in row.get('locations') or [] if loc!='TELECOMMUTE']
@@ -129,6 +129,66 @@ def workable_search():
                   row.get('employmentType') or '',(row.get('workplace') or '').capitalize(),
                   description=body,expires=deadline(row))
 feeds['Workable']=workable_search
+
+# Task-based categories require an explicit remote role, even if the title also
+# matches a wider AI category. Keep country restrictions separate from work mode.
+task_rules=[
+ ('AI Voice Training',r'\b(?:voice (?:ai evaluator|actor|acting|training|record(?:er|ing)|data|evaluation|contributor)|audio (?:annotat\w*|transcri\w*|evaluat\w*|segment\w*|data collection)|speech (?:data collection|recording|annotation)|conversation recording|transcriptionist|transcriber)s?\b'),
+ ('AI Annotation',r'\b(?:annotators?|annotation|(?:data|image|video|text) (?:labell?ing|labell?ers?|tagging))\b'),
+ ('Data Entry',r'\b(?:data[ -]entry|data capture (?:clerk|operator)|data input (?:clerk|operator))\b'),
+ ('AI Training & Evaluation',r'\b(?:(?:ai|llm|model) (?:training|trainers?|generalists?|tutors?|raters?|(?:language |safety |performance |chat |response |conversation )?evaluators?|evaluation (?:expert|specialist)|language specialists?|feedback)|(?:search|ads?) quality raters?|clinical ai evaluation|rlhf (?:raters?|trainers?))\b')]
+task_categories={name for name,_ in task_rules}
+task_flags=re.compile(
+    r'\b(?:hybrid|on[ -]?site|in.person (?:training|attendance|recording|sessions?)|in.office|not (?:a |fully )?remote|'
+    r'office.based|commut(?:e|ing) to|report to (?:the|our) office|(?:at|in) (?:a |an |our |the )?(?:client.approved |professional )?studio|'
+    r'paper documents|registration fee|application fee|upfront (?:cost|fee|payment)|training fee|security deposit|'
+    r'wire transfer|telegram|whatsapp|gift cards?|crypto payments?|unpaid|commission.only|guaranteed income|talent pool|future opportunities)\b',re.I)
+
+def task_category(title,body):
+    for name,pattern in task_rules:
+        if re.search(pattern,title,re.I):return name
+    if re.fullmatch(r'generalist(?: expert)?',title,re.I) and re.search(r'\b(?:ai|llm)\b',body,re.I):
+        return 'AI Training & Evaluation'
+
+def remote_task(j,source):
+    description=j['description']
+    title=j['title']
+    if j['mode']!='Remote' or task_flags.search(' '.join((title,j['location'],description))):return False
+    if source in ('RWS TrainAI','Volga Partners','Workable'):
+        return bool(j['location']!='Location unspecified' and j['url'].startswith(
+            ('https://jobs.lever.co/rws/','https://apply.workable.com/','https://jobs.workable.com/')))
+    if source in ('Himalayas','MoAIJobs','AIJobs.com'):
+        return bool(j['url'].startswith(('https://himalayas.app/companies/','https://www.moaijobs.com/job/','https://www.aijobs.com/jobs/'))
+                    and re.search(r'\b(?:remote|work from home|work from anywhere|anywhere in the world)\b',description,re.I))
+    return False
+
+def trainai():
+    for row in get('https://api.lever.co/v0/postings/rws?mode=json'):
+        if row.get('workplaceType')!='remote' or row['categories'].get('team')!='TrainAI':continue
+        body=clean_body(' '.join([row.get('descriptionPlain') or '',row.get('additionalPlain') or '']+
+                                 [part.get('content','') for part in row.get('lists',[])]))
+        if not task_category(row['text'],body):continue
+        location=', '.join(filter(None,[row['categories'].get('location'),row.get('country')]))
+        yield job(row['text'],'RWS',row['hostedUrl'],location,row['createdAt']//1000,
+                  row['categories'].get('commitment',''),'Remote',description=body,expires=deadline(row))
+feeds['RWS TrainAI']=trainai
+feeds['Volga Partners']=lambda:workable('volga-partners','Volga Partners')
+
+def task_listings():
+    terms=['AI training generalist','AI voice training','AI annotation','voice recording','AI evaluator','audio transcription','search quality rater']
+    base='https://himalayas.app/jobs/api/search?q='
+    urls=[base+quote(term) for term in terms]
+    urls.extend(base+quote(term)+'&country='+country for term in ('data entry','data annotation','generalist') for country in ('NG','KE','ZA'))
+    for row in search_pages(urls):
+        if row.get('companySlug') not in {'inv','micro1','mercor','outcess','basecodetech','welo-global','welocalize','telus-digital','apna','innodata','your-personal-ai'}:continue
+        body=clean_body(row['description'])
+        if not task_category(row['title'],body):continue
+        places=row.get('locationRestrictions') or []
+        loc=', '.join(places) if len(places)<=4 else f'{len(places)} eligible countries'
+        j=job(row['title'],row['companyName'],row['applicationLink'],loc or 'Check hiring location',int(row['pubDate']),
+              row.get('employmentType','').replace(' Time','-time'),'Remote',description=body,expires=int(row.get('expiryDate') or 0))
+        if len(places)>4:j['countries']=places
+        yield j
 
 def himalayas():
     queries=['AI','machine learning','automation','social media manager','executive assistant','virtual assistant',
@@ -145,6 +205,7 @@ def himalayas():
         j=job(row['title'],row['companyName'],row['applicationLink'],loc,int(row['pubDate']),row.get('employmentType','').replace(' Time','-time'),'Remote',description=body,expires=int(row.get("expiryDate") or 0))
         j['reachEvidence']=match[0]
         yield j
+    yield from task_listings()
 feeds['Himalayas']=himalayas
 
 def weworkremotely():
@@ -169,7 +230,7 @@ def eligibility(j):
         j['region']='Africa-wide' if 'africa' in loc.lower() else 'Worldwide'
         j['reachEvidence']=evidence
         j['mode']='Remote'
-    elif not broad and african.search(loc):j['region']='Africa'
+    elif not broad and (african.search(loc) or any(african.search(c) for c in j.get('countries',[]))):j['region']='Africa'
     elif j['source']=='Canonical' and 'EMEA' in loc:j['region']='Regional'
     else:j['region']=''
     j['description']=j['description'][:2500 if j['source'] in ('Jobgether','Workable') else 4500]
@@ -469,6 +530,15 @@ def collect(name):
             if re.search(r'\b(?:role|position|job|vacancy) (?:is |has been )?(?:closed|filled|expired)\b|\bno longer accepting applications\b|^\[(?:closed|filled|expired)\]',t):continue
             j['expires']=listing_expiry(j['expires'],j['description'])
             if not j['url'].startswith('https://') or not current(j,time.time()):continue
+            task=task_category(t,j['description'])
+            if task:
+                if not remote_task(j,name):continue
+                j.update(category=task,source=name)
+                eligibility(j)
+                j['description']=clean_body(j['description'])
+                if len(j['description'])>1800:j['description']=j['description'][:1800].rstrip()+'…'
+                jobs.append(j)
+                continue
             for cat,pattern in rules:
                 if cat=='AI Research' and name not in ['OpenAI','Cohere','Anthropic','Scale AI','Perplexity','ElevenLabs','Cursor'] and 'ai' not in t:continue
                 if re.search(pattern,t) or (cat=='Workflow Automation' and name.endswith(' Community') and re.search(r'auto(mation|mated)|n8n|workflow|make \+',t)):

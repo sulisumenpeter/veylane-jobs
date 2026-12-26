@@ -102,3 +102,34 @@ class SocialSourceTests(unittest.TestCase):
                     dict(caption=post, timestamp=stamp, permalink='https://www.instagram.com/p/example/')]}):
                 job = next(server.instagram_posts())
                 self.assertEqual((job['title'], job['location']), ('Virtual Assistant', 'Ghana'))
+
+
+class RemoteTaskTests(unittest.TestCase):
+    def test_specific_categories(self):
+        examples = {
+            'AI Annotation': ['AI Data Annotator', 'Image Labelling', 'Video Annotation Specialist'],
+            'AI Training & Evaluation': ['AI Training Generalist', 'Generalist AI Trainer',
+                                         'AI Language Evaluator', 'Search Quality Rater'],
+            'AI Voice Training': ['Voice Actor - AI Trainer', 'AI Voice Recording', 'Audio Transcriptionist'],
+            'Data Entry': ['Data Entry Clerk', 'Data Capture Operator']}
+        for category,titles in examples.items():
+            for title in titles:
+                self.assertEqual(server.task_category(title, ''), category)
+        self.assertIsNone(server.task_category('HR Generalist', 'Human resources'))
+
+    def test_remote_gate(self):
+        job = server.job('Voice Recording Specialist', 'RWS', 'https://jobs.lever.co/rws/test',
+                         'Morocco', 1800000000, mode='Remote')
+        self.assertTrue(server.remote_task(job, 'RWS TrainAI'))
+        for text in ['Recording at a client-approved studio', 'Hybrid role', 'On-site orientation',
+                     'Please pay a registration fee', 'Message us on Telegram', 'Not fully remote']:
+            self.assertFalse(server.remote_task(dict(job, description=text), 'RWS TrainAI'))
+        self.assertFalse(server.remote_task(dict(job, mode=''), 'RWS TrainAI'))
+        self.assertFalse(server.remote_task(job, 'Instagram'))
+
+    def test_no_fallback_to_generic_ai(self):
+        name = 'RWS TrainAI'
+        job = server.job('AI Data Annotator', 'RWS', 'https://jobs.lever.co/rws/test',
+                         'Remote', int(server.time.time()), description='On-site training required')
+        with patch.dict(server.feeds, {name:lambda:[job]}):
+            self.assertEqual(server.collect(name), [])

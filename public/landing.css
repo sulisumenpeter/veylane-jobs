@@ -71,3 +71,5 @@ h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.048em;font-weight:650}
 #featured h3 a{display:block}
 #guides strong .icon{flex-shrink:0}
 @media(max-width:480px){.intro form input{font-size:13px}.popular{row-gap:12px}.tiles b{font-size:14px}}
+.popular+.popular{margin-top:12px}
+.popular a{white-space:nowrap}

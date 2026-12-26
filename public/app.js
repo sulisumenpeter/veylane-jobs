@@ -47,6 +47,7 @@ const normalizePlace=value=>value.normalize('NFD').toLowerCase().replace(/[^a-z]
 const africaNames=new Set([...countries,'Africa','Cape Verde','Ivory Coast','Swaziland','The Gambia','Congo','DRC','DR Congo','Congo Kinshasa','Congo Brazzaville','Republic of Congo','Democratic Republic of Congo','Sao Tome & Principe'].map(normalizePlace))
 function matchesPlace(j,place){
  if(!place)return true
+ if(j.countries?.some(c=>normalizePlace(c)===normalizePlace(place)))return true
  if(j.reachEvidence&&africaNames.has(normalizePlace(place)))return true
  const location=(j.location+' '+j.mode).toLowerCase()
  if(place.toLowerCase()==='niger')return /\bniger\b/.test(location)
@@ -84,7 +85,9 @@ function identity(j,book){
  return '<div class="identity"><div class="logo">'+(j.logo?'<img alt="" src="logos/'+j.logo+'.png">':esc(j.company.slice(0,2).toUpperCase()))+'</div><div><h3>'+(book?'<button>'+esc(j.title)+'</button>':esc(j.title))+'</h3><div class="meta"><b>'+esc(j.company)+'</b><em></em>'+icon('map-pin')+esc(j.location)+'</div></div>'+(book?'<button class="book '+(saved.includes(j.url)?'on':'')+'" aria-label="'+label+'" title="'+label+'">'+icon('bookmark')+'</button>':'')+'</div><div class="tags">'+[['cat',j.category],['',j.kind],['mode',j.mode],['pay',j.pay],['pay',j.sponsor?'Visa sponsorship':'']].map(([c,v])=>v?'<span class="'+c+'">'+esc(v)+'</span>':'').join('')+'<time>'+age(j.posted)+'</time></div>'
 }
 function show(j){
- modal(identity(j,false)+(j.reachEvidence?'<blockquote><strong>Location in the listing</strong>“'+esc(j.reachEvidence)+'” · Confirm that the employer can hire where you live.</blockquote>':'')+(j.sponsor?'<blockquote><strong>Visa sponsorship</strong>'+esc(j.sponsor)+'</blockquote>':'')+'<p>Via '+esc(j.source)+' · '+(j.posted?new Date(j.posted*1000).toLocaleDateString():'Date unavailable')+'</p><a class="primary" target="_blank" rel="noopener" href="'+esc(j.url)+'">View job & apply '+icon('arrow-up-right')+'</a><p>'+esc(j.description||'See the original listing for responsibilities, requirements and application details.')+(j.description.length>=4490?'…':'')+'</p>')
+ const countries=j.countries?'<details><summary>Eligible countries ('+j.countries.length+')</summary><p>'+esc(j.countries.join(', '))+'</p></details>':''
+ const note=['AI Annotation','AI Training & Evaluation','AI Voice Training','Data Entry'].includes(j.category)?'<blockquote><strong>Remote role</strong>Confirm location and payment terms with the employer. Never pay to apply.</blockquote>':''
+ modal(identity(j,false)+countries+(j.reachEvidence?'':note)+(j.reachEvidence?'<blockquote><strong>Location in the listing</strong>“'+esc(j.reachEvidence)+'” · Confirm that the employer can hire where you live.</blockquote>':'')+(j.sponsor?'<blockquote><strong>Visa sponsorship</strong>'+esc(j.sponsor)+'</blockquote>':'')+'<p>Via '+esc(j.source)+' · '+(j.posted?new Date(j.posted*1000).toLocaleDateString():'Date unavailable')+'</p><a class="primary" target="_blank" rel="noopener" href="'+esc(j.url)+'">View job & apply '+icon('arrow-up-right')+'</a><p>'+esc(j.description||'See the original listing for responsibilities, requirements and application details.')+(j.description.length>=4490?'…':'')+'</p>')
 }
 function socialLinks(s){
  const role=s.query||s.checks.find(([key])=>key==='category')?.[1]||''
@@ -94,7 +97,7 @@ function socialLinks(s){
  const linkedin=new URLSearchParams({keywords:term,location:place||'Worldwide',f_TPR:'r2592000',sortBy:'DD'})
  const since=new Date(Date.now()-30*86400000).toISOString().slice(0,10)
  const x=new URLSearchParams({q:['hiring',topic||'('+term+')',place,'since:'+since,'-filter:retweets'].filter(Boolean).join(' '),f:'live'})
- const tag=/virtual assistant/i.test(topic)?'virtualassistantjobs':/executive assistant/i.test(topic)?'executiveassistantjobs':/social media/i.test(topic)?'socialmediajobs':/automation|n8n|zapier/i.test(topic)?'automationjobs':/machine learning/i.test(topic)?'machinelearningjobs':topic?'aijobs':s.tab==='africa'?'jobsinafrica':'remotejobs'
+ const tag=/data entry/i.test(topic)?'dataentryjobs':/annotation/i.test(topic)?'dataannotation':/voice/i.test(topic)?'voiceoverjobs':/virtual assistant/i.test(topic)?'virtualassistantjobs':/executive assistant/i.test(topic)?'executiveassistantjobs':/social media/i.test(topic)?'socialmediajobs':/automation|n8n|zapier/i.test(topic)?'automationjobs':/machine learning/i.test(topic)?'machinelearningjobs':topic?'aijobs':s.tab==='africa'?'jobsinafrica':'remotejobs'
  const links=[['LinkedIn','https://www.linkedin.com/jobs/search/?'+linkedin],['Instagram','https://www.instagram.com/explore/tags/'+tag+'/'],['X','https://x.com/search?'+x]]
  return '<div class="socialSearch"><strong>Search hiring posts</strong>'+links.map(([name,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Search '+name+' in a new tab">'+name+icon('arrow-up-right')+'</a>').join('')+'</div>'
 }

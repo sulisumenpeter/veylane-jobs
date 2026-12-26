@@ -206,3 +206,5 @@ details label{line-height:1.35}
 .socialSearch .icon{width:15px;height:15px}
 .socialSearch a:is(:hover,:focus-visible){background:var(--tint);border-color:var(--brand)}
 @media(max-width:540px){.socialSearch strong{width:100%}.socialSearch a{padding:10px 9px}.socialSearch{gap:6px}}
+#hero p{max-width:min(650px,90%);line-height:1.55}
+@media(max-width:600px){#hero p{max-width:100%}}
