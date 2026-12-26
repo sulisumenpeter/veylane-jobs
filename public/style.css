@@ -200,3 +200,9 @@ details label{line-height:1.35}
 }
 #africaOptions label{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--brand);font-weight:600;cursor:pointer}
 #africaOptions input{width:18px;height:18px;accent-color:var(--brand);flex:none}
+.socialSearch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:17px;font-size:13px}
+.socialSearch strong{color:var(--muted);font-weight:550;margin-right:5px}
+.socialSearch a{border:1px solid var(--line);background:var(--paper);color:var(--brand);padding:9px 13px;border-radius:24px;gap:5px}
+.socialSearch .icon{width:15px;height:15px}
+.socialSearch a:is(:hover,:focus-visible){background:var(--tint);border-color:var(--brand)}
+@media(max-width:540px){.socialSearch strong{width:100%}.socialSearch a{padding:10px 9px}.socialSearch{gap:6px}}

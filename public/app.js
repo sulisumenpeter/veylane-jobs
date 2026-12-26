@@ -86,11 +86,24 @@ function identity(j,book){
 function show(j){
  modal(identity(j,false)+(j.reachEvidence?'<blockquote><strong>Location in the listing</strong>“'+esc(j.reachEvidence)+'” · Confirm that the employer can hire where you live.</blockquote>':'')+(j.sponsor?'<blockquote><strong>Visa sponsorship</strong>'+esc(j.sponsor)+'</blockquote>':'')+'<p>Via '+esc(j.source)+' · '+(j.posted?new Date(j.posted*1000).toLocaleDateString():'Date unavailable')+'</p><a class="primary" target="_blank" rel="noopener" href="'+esc(j.url)+'">View job & apply '+icon('arrow-up-right')+'</a><p>'+esc(j.description||'See the original listing for responsibilities, requirements and application details.')+(j.description.length>=4490?'…':'')+'</p>')
 }
+function socialLinks(s){
+ const role=s.query||s.checks.find(([key])=>key==='category')?.[1]||''
+ const topic=roleAliases.find(([pattern])=>pattern.test(role))?.[1]||role
+ const term=topic||'"AI engineer" OR "workflow automation" OR "virtual assistant" OR "executive assistant" OR "social media manager"'
+ const place=s.place||(s.tab==='africa'?'Africa':'')
+ const linkedin=new URLSearchParams({keywords:term,location:place||'Worldwide',f_TPR:'r2592000',sortBy:'DD'})
+ const since=new Date(Date.now()-30*86400000).toISOString().slice(0,10)
+ const x=new URLSearchParams({q:['hiring',topic||'('+term+')',place,'since:'+since,'-filter:retweets'].filter(Boolean).join(' '),f:'live'})
+ const tag=/virtual assistant/i.test(topic)?'virtualassistantjobs':/executive assistant/i.test(topic)?'executiveassistantjobs':/social media/i.test(topic)?'socialmediajobs':/automation|n8n|zapier/i.test(topic)?'automationjobs':/machine learning/i.test(topic)?'machinelearningjobs':topic?'aijobs':s.tab==='africa'?'jobsinafrica':'remotejobs'
+ const links=[['LinkedIn','https://www.linkedin.com/jobs/search/?'+linkedin],['Instagram','https://www.instagram.com/explore/tags/'+tag+'/'],['X','https://x.com/search?'+x]]
+ return '<div class="socialSearch"><strong>Search hiring posts</strong>'+links.map(([name,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Search '+name+' in a new tab">'+name+icon('arrow-up-right')+'</a>').join('')+'</div>'
+}
 function render(reset=true){
  if(reset)limit=15
  let s=state(),checks={}
  for(let [k,v] of s.checks)(checks[k]??=[]).push(v)
  const match=(j,except)=>Object.entries(checks).every(([k,vals])=>k===except||vals.includes(j[k]))
+ $('#socialLinks').innerHTML=socialLinks(s)
  const scope=tab==='africa'?j=>j.reachEvidence||(s.regional&&j.region):tab==='sponsorship'?j=>j.sponsor:()=>true
  all('[data-tab]').forEach(b=>b.classList.toggle('selected',!savedOnly&&tab===b.dataset.tab))
  $('#africaOptions').hidden=tab!=='africa'
@@ -150,7 +163,7 @@ $('#saveQuery').onclick=()=>{
  bindSearches(dialog);render(false)
 }
 $('#sources').onclick=()=>{
- modal('<h2>Job sources</h2><p>Feeds refresh hourly while the server runs. Select a source to browse its jobs.</p>'+Object.entries(data.sources).map(([name,s])=>'<button class="row source" style="width:100%" data-source="'+esc(name)+'">'+esc(name)+'<small>'+(s.ok?'':s.last?'Cached · '+age(s.last)+' · ':'Unavailable · ')+s.count+' jobs</small>'+icon('arrow-up-right')+'</button>').join(''))
+ modal('<h2>Job sources</h2>'+socialLinks(state())+'<p>Feeds refresh hourly while the server runs. Select a source to browse its jobs.</p>'+Object.entries(data.sources).map(([name,s])=>'<button class="row source" style="width:100%" data-source="'+esc(name)+'">'+esc(name)+'<small>'+(s.ok?'':s.last?'Cached · '+age(s.last)+' · ':'Unavailable · ')+s.count+' jobs</small>'+icon('arrow-up-right')+'</button>').join(''))
  all('[data-source]').forEach(b=>b.onclick=()=>{dialog.close();page(false,{checks:[['source',b.dataset.source]]});$('details:nth-child(3)').open=true})
 }
 watchFeed(next=>{

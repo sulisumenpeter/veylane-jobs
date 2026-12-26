@@ -165,7 +165,7 @@ def eligibility(j):
     evidence=j.pop('reachEvidence',loc)
     if j['source'].endswith(' Community') and loc=='Worldwide':evidence=j['title']
     broad=re.fullmatch(r'(?:Home based - |Remote, )?(?:Worldwide|Global|Anywhere in the World|Africa-wide|Anywhere in Africa)',loc,re.I)
-    if broad and (j['mode']=='Remote' or j['source'] in ('Canonical','n8n Community')) and not restricted.search(j['title']+' '+text):
+    if broad and j['source'] not in ('Instagram','X') and (j['mode']=='Remote' or j['source'] in ('Canonical','n8n Community')) and not restricted.search(j['title']+' '+text):
         j['region']='Africa-wide' if 'africa' in loc.lower() else 'Worldwide'
         j['reachEvidence']=evidence
         j['mode']='Remote'
@@ -398,6 +398,66 @@ def founder_posts():
             yield job(' / '.join(roles),company,url,location,post['created_at_i'],kind,
                       description=header+'\n\nOpen the original hiring post for requirements and application instructions.')
 feeds['Hacker News · Who is hiring?']=founder_posts
+
+def linkedin_jobs():
+    terms='"AI Engineer" OR "Machine Learning" OR "Workflow Automation" OR "Virtual Assistant" OR "Executive Assistant" OR "Social Media Manager"'
+    page=get('https://www.linkedin.com/jobs/search/?keywords='+quote(terms)+'&location=Africa&f_TPR=r2592000&sortBy=DD')
+    if 'base-search-card__title' not in page and 'jobs-search-no-results' not in page:
+        raise ValueError('LinkedIn listings unavailable')
+    for card in re.findall(r'<li\b[^>]*>(.*?)</li>',page,re.S):
+        link=re.search(r'href="(https://(?:[a-z]+\.)?linkedin\.com/jobs/view/[^"?]+)',card)
+        title=re.search(r'<h3 class="base-search-card__title"[^>]*>(.*?)</h3>',card,re.S)
+        company=re.search(r'<h4 class="base-search-card__subtitle"[^>]*>(.*?)</h4>',card,re.S)
+        location=re.search(r'<span class="job-search-card__location"[^>]*>(.*?)</span>',card,re.S)
+        stamp=re.search(r'<time [^>]*datetime="(\d{4}-\d{2}-\d{2})"',card)
+        if not all((link,title,company,location,stamp)):continue
+        place=clean_body(location[1])
+        employer=clean_body(company[1])
+        if not employer or not african.search(place):continue
+        yield job(clean_body(title[1]),employer,html.unescape(link[1]),place,date(stamp[1]),
+                  description='Review the original LinkedIn listing for hiring locations, requirements and application instructions.')
+feeds['LinkedIn']=linkedin_jobs
+
+# Opt-in social API access. Never send API credentials to the browser.
+def social_api(url,token):
+    req=urllib.request.Request(url,headers={'Authorization':'Bearer '+token})
+    with urllib.request.urlopen(req,timeout=12) as response:
+        return json.load(response)
+
+def hiring_post(text,permalink,posted,author):
+    if not text or not posted or not permalink:return
+    if re.search(r'\b(?:for hire|seeking work|no longer hiring|closed|filled|dm for details|application fee|unpaid)\b',text,re.I):return
+    match=re.search(r'\b(?:hiring|vacancy|job opening|looking to hire|position|job title)\b[\s:–—!-]*(?:an?\s+)?([^\n|#!]{4,100})',text,re.I)
+    if not match:return
+    title=re.split(r'https?://|[.!?] ',match[1])[0].strip(' :.-')
+    place=re.search(r'\blocation\s*:\s*([^\n|#]{2,75})',text,re.I)
+    return job(title,author,permalink,place[1].strip() if place else 'See posting',date(posted),
+               description='Community hiring post. Verify the employer and terms before applying.\n\n'+text)
+
+def x_posts():
+    query='(hiring OR "job opening") ("AI engineer" OR "machine learning" OR "workflow automation" OR "virtual assistant" OR "executive assistant" OR "social media manager") -is:retweet -is:reply'
+    data=social_api('https://api.x.com/2/tweets/search/recent?tweet.fields=created_at&expansions=author_id&user.fields=username&max_results=50&query='+quote(query),os.environ['X_BEARER_TOKEN'])
+    authors={user['id']:user['username'] for user in data.get('includes',{}).get('users',[])}
+    for post in data.get('data',[]):
+        user=authors.get(post.get('author_id'))
+        if not user:continue
+        j=hiring_post(post.get('text'),f"https://x.com/{user}/status/{post['id']}",post.get('created_at'),'@'+user)
+        if j:yield j
+
+def instagram_posts():
+    token=os.environ['IG_ACCESS_TOKEN']
+    user=str(int(os.environ['IG_USER_ID']))
+    for tag in os.environ['IG_JOB_HASHTAG_IDS'].split(',')[:6]:
+        url=f'https://graph.facebook.com/{int(tag)}/recent_media?user_id={user}&fields=caption,permalink,timestamp'
+        for post in social_api(url,token).get('data',[]):
+            link=post.get('permalink') or ''
+            if not link.startswith('https://www.instagram.com/'):continue
+            j=hiring_post(post.get('caption'),link,post.get('timestamp'),'Instagram hiring post')
+            if j:yield j
+
+if os.getenv('X_BEARER_TOKEN'):feeds['X']=x_posts
+if all(os.getenv(k) for k in ('IG_ACCESS_TOKEN','IG_USER_ID','IG_JOB_HASHTAG_IDS')):
+    feeds['Instagram']=instagram_posts
 
 def collect(name):
     jobs=[]

@@ -14,3 +14,9 @@ A successful source refresh replaces the previous listings, including when the s
 
 ## Vercel
 Deploy from the project root. The public directory is static. The Python function at /api/jobs reuses the last snapshot for one hour and refreshes on demand. The cache lifetime is capped at the next known removal time. No always-on process or API key is needed. On a cold start the bundled snapshot can provide initial results for up to 24 hours after its timestamp. The local development download route is not deployed.
+
+## Social job sources
+
+LinkedIn uses a single public Africa jobs search per refresh. Access can be rate limited. The external search shortcuts also work without API keys. LinkedIn and X use the current keywords and location. Instagram opens a related hashtag. External results are independent of the board's eligibility and age filters.
+
+To enable automatic imports for approved API access, configure these private server environment variables on Vercel and redeploy. X recent search requires an X developer project with read access and X_BEARER_TOKEN. The provider may charge for API reads. Instagram hashtag search requires Meta public content access, an eligible professional account, IG_USER_ID, IG_ACCESS_TOKEN and IG_JOB_HASHTAG_IDS (up to six comma-separated numeric hashtag IDs for relevant recruiting tags). Keep tokens out of the repository and client scripts. Unconfigured integrations make no requests. Social posts require hiring language, a posting date, a matching role and an original link. They do not establish worldwide eligibility.

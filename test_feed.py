@@ -73,3 +73,32 @@ class IndependentSourceTests(unittest.TestCase):
             jobs = list(server.founder_posts())
         self.assertEqual([j['url'] for j in jobs], ['https://news.ycombinator.com/item?id=101'])
         self.assertEqual(jobs[0]['location'], 'Remote (US)')
+
+
+class SocialSourceTests(unittest.TestCase):
+    def test_linkedin_requires_location_and_date(self):
+        card = """<li><a href="https://ng.linkedin.com/jobs/view/role-121?tracking=123"></a>
+        <h3 class="base-search-card__title">AI Engineer</h3>
+        <h4 class="base-search-card__subtitle"><a>Example</a></h4>
+        <span class="job-search-card__location">Lagos, Nigeria</span>
+        <time datetime="2026-12-22"></time></li>"""
+        page = card + card.replace('datetime', 'unknown') + card.replace('Lagos, Nigeria', 'France')
+        with patch.object(server, 'get', return_value=page):
+            jobs = list(server.linkedin_jobs())
+        self.assertEqual([j['url'] for j in jobs], ['https://ng.linkedin.com/jobs/view/role-121'])
+
+    def test_social_hiring_posts(self):
+        stamp = '2026-12-22T08:00:00Z'
+        post = 'Hiring: Virtual Assistant\nLocation: Ghana'
+        self.assertIsNone(server.hiring_post('Virtual assistant for hire', 'https://example.org', stamp, 'Example'))
+        self.assertIsNone(server.hiring_post(post, 'https://example.org', None, 'Example'))
+        with patch.dict(server.os.environ, X_BEARER_TOKEN='sample', IG_ACCESS_TOKEN='sample',
+                        IG_USER_ID='12', IG_JOB_HASHTAG_IDS='34'):
+            with patch.object(server, 'social_api', return_value={
+                'data': [dict(id='44', text=post, created_at=stamp, author_id='75')],
+                'includes': {'users':[dict(id='75', username='example')]}}):
+                self.assertEqual(next(server.x_posts())['url'], 'https://x.com/example/status/44')
+            with patch.object(server, 'social_api', return_value={'data': [
+                    dict(caption=post, timestamp=stamp, permalink='https://www.instagram.com/p/example/')]}):
+                job = next(server.instagram_posts())
+                self.assertEqual((job['title'], job['location']), ('Virtual Assistant', 'Ghana'))
