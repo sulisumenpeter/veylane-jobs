@@ -59,7 +59,9 @@ def greenhouse(key,name):
 feeds['Canonical']=lambda:greenhouse('canonical','Canonical')
 def workable(slug,name):
     for j in get('https://apply.workable.com/api/v1/widget/accounts/'+slug)['jobs']:
-        if not african.search(j.get('country') or '') and not support_role(j['title']):continue
+        if slug=='chemin':
+            if not j.get('telecommuting') or not task_category(j['title'],''):continue
+        elif not african.search(j.get('country') or '') and not support_role(j['title']):continue
         loc=', '.join(filter(None,[j.get('city'),j['country']]))
         yield job(j['title'],name,j['url'],loc,date(j['published_on']),j['employment_type'] or '','Remote' if j['telecommuting'] else '',expires=deadline(j))
 feeds['Pavago']=lambda:workable('pavago','Pavago')
@@ -118,9 +120,10 @@ def search_pages(urls):
         yield from page or []
 
 def workable_search():
+    # Keep the request budget within the search service's observed limit.
     terms=['virtual assistant','executive assistant','social media manager','workflow automation',
-           'automation specialist','n8n','AI engineer','machine learning','AI trainer','AI developer',
-           'AI specialist','artificial intelligence','AI researcher','AI consultant','AI architect','AI solutions','data entry','data annotation','audio transcription','data labeling']
+           'data entry','AI trainer','AI engineer','machine learning','automation specialist',
+           'AI specialist','AI researcher','n8n']
     for row in search_pages(['https://jobs.workable.com/api/v1/jobs?query='+quote(term) for term in terms]):
         if row.get('state')!='published':continue
         places=[loc for loc in row.get('locations') or [] if loc!='TELECOMMUTE']
@@ -154,7 +157,7 @@ def remote_task(j,source):
     description=j['description']
     title=j['title']
     if j['mode']!='Remote' or task_flags.search(' '.join((title,j['location'],description))):return False
-    if source in ('RWS TrainAI','Volga Partners','Workable'):
+    if source in ('RWS TrainAI','Volga Partners','Chemin','Workable'):
         return bool(j['location']!='Location unspecified' and j['url'].startswith(
             ('https://jobs.lever.co/rws/','https://apply.workable.com/','https://jobs.workable.com/')))
     if source in ('Himalayas','MoAIJobs','AIJobs.com'):
@@ -171,6 +174,7 @@ def trainai():
         location=', '.join(filter(None,[row['categories'].get('location'),row.get('country')]))
         yield job(row['text'],'RWS',row['hostedUrl'],location,row['createdAt']//1000,
                   row['categories'].get('commitment',''),'Remote',description=body,expires=deadline(row))
+feeds['Chemin']=lambda:workable('chemin','Chemin')
 feeds['RWS TrainAI']=trainai
 feeds['Volga Partners']=lambda:workable('volga-partners','Volga Partners')
 
