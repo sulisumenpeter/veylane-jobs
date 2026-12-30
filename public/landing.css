@@ -73,3 +73,7 @@ h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.048em;font-weight:650}
 @media(max-width:480px){.intro form input{font-size:13px}.popular{row-gap:12px}.tiles b{font-size:14px}}
 .popular+.popular{margin-top:12px}
 .popular a{white-space:nowrap}
+
+.marketLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.feature .marketLinks a{display:inline-flex;width:auto;font-size:13px;padding:9px 12px;margin:0;border:1px solid var(--line);border-radius:999px;text-decoration:none;transition:background .2s,border-color .2s}
+.feature .marketLinks a:hover{border-color:var(--brand);background:var(--soft)}

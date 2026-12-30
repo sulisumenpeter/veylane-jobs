@@ -149,3 +149,48 @@ class FeedViewTests(unittest.TestCase):
             self.assertEqual(home['jobs'][0][key], role[key])
         for view in ('view=board',''):
             self.assertEqual(server.json.loads(server.feed_bytes(data,view)),data)
+
+class CustomerSuccessMarketTests(unittest.TestCase):
+    now=1800000000
+    def candidate(self,title,place,mode='Remote',body=''):
+        return server.job(title,'Example','https://jobs.ashbyhq.com/example/role',place,self.now,mode=mode,description=body)
+    def test_roles_and_regions_are_additive(self):
+        fixtures=[('Customer Success Engineer','Berlin','Europe'),('Customer Success Engineer - AI Agents','Nairobi','Africa'),('Technical Customer Success Engineer','Davao','Asia'),('Customer Success Engineer (Contract)','Brasília','Latin America'),('Senior Customer Success Engineer','Toronto','North America'),('Customer Success Engineering','Sydney','Oceania'),('AI Engineer','Lagos','Africa'),('Virtual Assistant','Nigeria','Africa')]
+        for title,place,region in fixtures:
+            with patch.dict(server.feeds,{'Example':lambda: [self.candidate(title,place)]}),patch.object(server.time,'time',return_value=self.now):
+                result=server.collect('Example')
+            self.assertEqual(len(result),1)
+            self.assertIn(region,result[0]['markets'])
+            if server.customer_success(title):self.assertEqual(result[0]['category'],'Customer Success Engineer')
+            else:self.assertNotEqual(result[0]['category'],'Customer Success Engineer')
+        for title in ('Customer Success Manager','Customer Support Representative','Sales Engineer'):
+            self.assertFalse(server.customer_success(title))
+    def test_worldwide_is_not_assumed_for_remote(self):
+        for location,desc,expected in [('Worldwide','Open worldwide',list(server.market_order)),('Remote','Our headquarters is in Berlin',[]),('Worldwide','Must reside in France',[]),('Africa-wide','Remote', ['Africa']),('EMEA','', ['Africa','Europe','Asia']),('Brazil / Argentina / Philippines','',['Asia','Latin America']),('Papua New Guinea','',['Oceania'])]:
+            job=self.candidate('Customer Success Engineer',location,body=desc)
+            job.update(source='Example')
+            server.eligibility(job)
+            self.assertEqual(job['markets'],expected,(location,desc))
+    def test_ashby_secondary_locations_and_role_isolation(self):
+        rows=[dict(title='Customer Success Engineer',location='Brazil',secondaryLocations=[{'location':'Philippines'},{'location':'Germany'}],publishedAt='2026-12-10T00:00:00Z',employmentType='FullTime',workplaceType='Remote',jobUrl='https://jobs.ashbyhq.com/example/cse',descriptionPlain='Technical support'),dict(title='Software Engineer',location='United States',publishedAt='2026-12-10T00:00:00Z',employmentType='FullTime',workplaceType='Remote',jobUrl='https://jobs.ashbyhq.com/example/swe')]
+        with patch.object(server,'get',return_value={'jobs':rows}):
+            result=list(server.ashby('example','Example',only_cse=True))
+        self.assertEqual(len(result),1)
+        self.assertEqual(server.hiring_markets(result[0]),['Europe','Asia','Latin America'])
+    def test_card_payload_preserves_markets(self):
+        j=self.candidate('Customer Success Engineer','Africa')
+        j.update(source='Example',category='Customer Success Engineer',markets=['Africa'],directEmployer=True)
+        data={'jobs':[j],'sources':{},'updated':self.now}
+        result=server.json.loads(server.feed_bytes(data,'view=cards'))['jobs'][0]
+        self.assertEqual(result['markets'],['Africa'])
+        self.assertTrue(result['directEmployer'])
+    def test_deduplication_prefers_direct_employer(self):
+        a=self.candidate('Customer Success Engineer, MEA','Saudi Arabia')
+        a.update(category='Customer Success Engineer',source='Himalayas Regional CSE',directEmployer=False)
+        b=dict(a,location='Remote, KSA',source='Example',directEmployer=True,url='https://job-boards.greenhouse.io/example/jobs/123')
+        jobs=[];seen={}
+        server.add_unique(a,jobs,seen);server.add_unique(b,jobs,seen)
+        self.assertEqual(jobs,[b])
+        separate=dict(b,location='Japan',url='https://job-boards.greenhouse.io/example/jobs/124')
+        server.add_unique(separate,jobs,seen)
+        self.assertEqual(len(jobs),2)

@@ -23,7 +23,7 @@ function theme(dark){document.body.classList.toggle('dark',dark);$('#theme').inn
 theme(localStorage.dark==='true')
 $('#theme').onclick=()=>theme(!document.body.classList.contains('dark'))
 let jobs=[],saved=JSON.parse(localStorage.relaySaved||'[]'),searches=JSON.parse(localStorage.relayQueries||'[]'),savedOnly=false,limit=15,data
-const dialog=$('dialog'),q=$('#query'),p=$('#place')
+const dialog=$('dialog'),q=$('#query'),p=$('#place'),market=$('#market')
 function modal(content){$('#detail').innerHTML=content;if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
 $('#close').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
@@ -36,6 +36,7 @@ const groups={mode:'Work model',category:'Job category',source:'Source',kind:'Jo
 function filters(selected=[]){
  $('#options').innerHTML=Object.entries(groups).map(([key,name])=>{
  const counts=new Map()
+ if(key==='category')for(const category of Object.keys(fields))counts.set(category,0)
  for(const j of jobs)if(j[key])counts.set(j[key],(counts.get(j[key])||0)+1)
  for(const [k,v] of selected)if(k===key&&!counts.has(v))counts.set(v,0)
  const values=[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))
@@ -57,9 +58,10 @@ function matchesPlace(j,place){
  return location.includes(place.toLowerCase())
 }
 let tab=''
-function state(){return {tab,regional:tab==='africa'&&$('#regional').checked,query:q.value.trim(),place:p.value.trim(),checks:all('aside input:checked').map(c=>[c.name,c.value])}}
+function state(){return {tab,market:market.value,regional:tab==='africa'&&$('#regional').checked,query:q.value.trim(),place:p.value.trim(),checks:all('aside input:checked').map(c=>[c.name,c.value])}}
 function restore(s={}){
  $('#regional').checked=!!s.regional
+ market.value=[...market.options].some(o=>o.value===s.market)?s.market:''
  q.value=s.query||'';p.value=s.place||''
  all('aside input').forEach(c=>c.checked=s.checks?.some(([k,v])=>k===c.name&&v===c.value)||false)
  render()
@@ -74,6 +76,7 @@ all('[data-tab]').forEach(b=>b.onclick=()=>page(false,{...state(),tab:b.dataset.
 $('#reset').onclick=()=>restore()
 $('#options').onchange=()=>render()
 $('#regional').onchange=()=>render()
+market.onchange=()=>render()
 $('#order').onchange=()=>render()
 $('#more').onclick=()=>{limit+=15;render(false)}
 $('#mobile').onclick=()=>$('aside').classList.toggle('show')
@@ -85,7 +88,7 @@ $('#searchForm').onsubmit=e=>{e.preventDefault();render();$('.tools').scrollInto
 q.oninput=p.oninput=()=>render()
 function identity(j,book){
  const label=saved.includes(j.url)?'Remove from saved':'Save job'
- return '<div class="identity"><div class="logo">'+(j.logo?'<img alt="" src="logos/'+j.logo+'.png">':esc(j.company.slice(0,2).toUpperCase()))+'</div><div><h3>'+(book?'<button>'+esc(j.title)+'</button>':esc(j.title))+'</h3><div class="meta"><b>'+esc(j.company)+'</b><em></em>'+icon('map-pin')+esc(j.location)+'</div></div>'+(book?'<button class="book '+(saved.includes(j.url)?'on':'')+'" aria-label="'+label+'" title="'+label+'">'+icon('bookmark')+'</button>':'')+'</div><div class="tags">'+[['cat',j.category],['',j.kind],['mode',j.mode],['pay',j.pay],['pay',j.sponsor?'Visa sponsorship':'']].map(([c,v])=>v?'<span class="'+c+'">'+esc(v)+'</span>':'').join('')+'<time>'+age(j.posted)+'</time></div>'
+ return '<div class="identity"><div class="logo">'+(j.logo?'<img alt="" src="logos/'+j.logo+'.png">':esc(j.company.slice(0,2).toUpperCase()))+'</div><div><h3>'+(book?'<button>'+esc(j.title)+'</button>':esc(j.title))+'</h3><div class="meta"><b>'+esc(j.company)+'</b><em></em>'+icon('map-pin')+esc(j.location)+'</div></div>'+(book?'<button class="book '+(saved.includes(j.url)?'on':'')+'" aria-label="'+label+'" title="'+label+'">'+icon('bookmark')+'</button>':'')+'</div><div class="tags">'+[['cat',j.category],['',j.kind],['mode',j.mode],['',j.directEmployer?'Direct employer':''],['',j.category==='Customer Success Engineer'&&j.markets?.length?j.markets.join(' / '):''],['pay',j.pay],['pay',j.sponsor?'Visa sponsorship':'']].map(([c,v])=>v?'<span class="'+c+'">'+esc(v)+'</span>':'').join('')+'<time>'+age(j.posted)+'</time></div>'
 }
 // Load searchable descriptions once per snapshot, off the card-rendering path.
 let detailRequest
@@ -128,12 +131,12 @@ function show(j){
 function socialLinks(s){
  const role=s.query||s.checks.find(([key])=>key==='category')?.[1]||''
  const topic=roleAliases.find(([pattern])=>pattern.test(role))?.[1]||role
- const term=topic||'"AI engineer" OR "workflow automation" OR "virtual assistant" OR "executive assistant" OR "social media manager"'
- const place=s.place||(s.tab==='africa'?'Africa':'')
+ const term=topic||'"AI engineer" OR "workflow automation" OR "virtual assistant" OR "executive assistant" OR "social media manager" OR "customer success engineer"'
+ const place=s.place||s.market||(s.tab==='africa'?'Africa':'')
  const linkedin=new URLSearchParams({keywords:term,location:place||'Worldwide',f_TPR:'r2592000',sortBy:'DD'})
  const since=new Date(Date.now()-30*86400000).toISOString().slice(0,10)
  const x=new URLSearchParams({q:['hiring',topic||'('+term+')',place,'since:'+since,'-filter:retweets'].filter(Boolean).join(' '),f:'live'})
- const tag=/data entry/i.test(topic)?'dataentryjobs':/annotation/i.test(topic)?'dataannotation':/voice/i.test(topic)?'voiceoverjobs':/virtual assistant/i.test(topic)?'virtualassistantjobs':/executive assistant/i.test(topic)?'executiveassistantjobs':/social media/i.test(topic)?'socialmediajobs':/automation|n8n|zapier/i.test(topic)?'automationjobs':/machine learning/i.test(topic)?'machinelearningjobs':topic?'aijobs':s.tab==='africa'?'jobsinafrica':'remotejobs'
+ const tag=/customer success engineer/i.test(topic)?'customersuccessengineer':/data entry/i.test(topic)?'dataentryjobs':/annotation/i.test(topic)?'dataannotation':/voice/i.test(topic)?'voiceoverjobs':/virtual assistant/i.test(topic)?'virtualassistantjobs':/executive assistant/i.test(topic)?'executiveassistantjobs':/social media/i.test(topic)?'socialmediajobs':/automation|n8n|zapier/i.test(topic)?'automationjobs':/machine learning/i.test(topic)?'machinelearningjobs':topic?'aijobs':s.tab==='africa'?'jobsinafrica':'remotejobs'
  const links=[['LinkedIn','https://www.linkedin.com/jobs/search/?'+linkedin],['Instagram','https://www.instagram.com/explore/tags/'+tag+'/'],['X','https://x.com/search?'+x]]
  return '<div class="socialSearch"><strong>Search hiring posts</strong>'+links.map(([name,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Search '+name+' in a new tab">'+name+icon('arrow-up-right')+'</a>').join('')+'</div>'
 }
@@ -145,6 +148,7 @@ function render(reset=true){
  const active=Object.entries(checks)
  $('#socialLinks').innerHTML=socialLinks(s)
  const scope=tab==='africa'?j=>j.reachEvidence||(s.regional&&j.region):tab==='sponsorship'?j=>j.sponsor:()=>true
+ $('#marketNote').textContent=s.market?'Shows advertised locations in '+s.market+' and confirmed worldwide roles. Check country and work authorisation in each posting.':''
  all('[data-tab]').forEach(b=>b.classList.toggle('selected',!savedOnly&&tab===b.dataset.tab))
  $('#africaOptions').hidden=tab!=='africa'
  $('#scope').textContent=scopes[tab]||''
@@ -152,6 +156,7 @@ function render(reset=true){
  if(tab)params.set(tab,'')
  if(savedOnly)params.set('saved','')
  if(s.regional)params.set('regional','1')
+ if(s.market)params.set('market',s.market)
  if(s.query)params.set('q',s.query)
  if(s.place)params.set('place',s.place)
  for(const [k,v] of s.checks)params.append(k,v)
@@ -161,7 +166,7 @@ function render(reset=true){
  if(searching)loadDescriptions()
  $('#cards').setAttribute('aria-busy',String(!!searching))
  const searchMatch=matchesSearch(s.query)
- const base=jobs.filter(j=>scope(j)&&(!savedOnly||saved.includes(j.url))&&matchesPlace(j,s.place)&&searchMatch(j))
+ const base=jobs.filter(j=>scope(j)&&(!s.market||j.markets?.includes(s.market))&&(!savedOnly||saved.includes(j.url))&&matchesPlace(j,s.place)&&searchMatch(j))
  // A facet's count ignores its own selections but includes all other filters.
  const keys=Object.keys(groups)
  const counts=Object.fromEntries(keys.map(k=>[k,new Map()]))
@@ -181,7 +186,7 @@ function render(reset=true){
   }
  }
  all('aside input').forEach(c=>c.nextElementSibling.textContent=counts[c.name].get(c.value)||0)
- const score=j=>j.posted+86400*((j.pay?2:0)+(j.logo?1:0)+(j.mode?1:0)+(j.kind?1:0))
+ const score=j=>j.posted+86400*((j.pay?2:0)+(j.logo?1:0)+(j.mode?1:0)+(j.kind?1:0)+(j.directEmployer?2:0))
  const order=$('#order').value
  if(order==='Recommended'){
   results.sort((a,b)=>score(b)-score(a))
@@ -196,7 +201,7 @@ function render(reset=true){
   }
   results=first.concat(rest)
  }else results.sort((a,b)=>order==='Newest'?b.posted-a.posted:a.company.localeCompare(b.company))
- $('#heading').textContent=savedOnly?'Saved jobs':s.query||s.place||s.checks.length?'Results':tab==='africa'&&!s.regional?'Across Africa':'All jobs'
+ $('#heading').textContent=savedOnly?'Saved jobs':s.query||s.place||s.market||s.checks.length?'Results':tab==='africa'&&!s.regional?'Across Africa':'All jobs'
  $('#count').textContent=results.length
  $('#more').hidden=results.length<=limit
  $('#cards').innerHTML=results.slice(0,limit).map(j=>'<article>'+identity(j,true)+'</article>').join('')||'<p>'+(savedOnly&&!saved.length?'Bookmark a job to see it here.':searching?'Searching job descriptions…':'No matching jobs. Try another keyword or clear your filters.')+'</p>'
@@ -209,7 +214,7 @@ function render(reset=true){
  $('#searches').innerHTML=savedOnly&&searches.length?'<strong>Saved searches</strong>'+searchRows():''
  bindSearches($('#searches'))
 }
-function nameOf(s){return [s.tab,s.regional?'Including regional jobs':'',s.query,s.place,...s.checks.map(c=>c[1])].filter(Boolean).join(' · ')||'All jobs'}
+function nameOf(s){return [s.tab,s.market,s.regional?'Including regional jobs':'',s.query,s.place,...s.checks.map(c=>c[1])].filter(Boolean).join(' · ')||'All jobs'}
 function searchRows(){return searches.map((s,i)=>'<div class="row"><button class="link" data-run="'+i+'">'+esc(nameOf(s))+'</button><button aria-label="Delete search" data-delete="'+i+'">'+icon('trash')+'</button></div>').join('')}
 function bindSearches(box){
  box.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{dialog.close();page(false,searches[b.dataset.run])})
@@ -250,7 +255,7 @@ watchFeed(next=>{
   else if(dialog.open&&$('#detail .source'))$('#sources').click()
  }else{
  const u=new URLSearchParams(location.search)
- page(u.has('saved'),{tab:u.has('africa')?'africa':u.has('sponsorship')?'sponsorship':'',regional:u.has('regional'),query:u.get('q'),place:u.get('place'),checks:[...u].filter(([k])=>Object.hasOwn(groups,k))})
+ page(u.has('saved'),{tab:u.has('africa')?'africa':u.has('sponsorship')?'sponsorship':'',regional:u.has('regional'),market:u.get('market'),query:u.get('q'),place:u.get('place'),checks:[...u].filter(([k])=>Object.hasOwn(groups,k))})
  if(u.has('sources'))$('#sources').click()
  if(u.has('job')){
   const j=jobs.find(j=>j.url===u.get('job'))
