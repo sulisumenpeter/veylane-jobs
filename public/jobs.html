@@ -13,11 +13,12 @@
 <script defer src="header.js"></script>
 <section id="hero"><canvas></canvas><div class="wrap">
 <h1>Find your <span>next job.</span></h1>
-<p>Explore remote jobs in AI annotation, model training, voice recording and data entry, plus roles in engineering, workflow automation, admin support and social media.</p>
+<p>Explore remote jobs in AI annotation, model training, voice recording and data entry, plus roles in engineering, workflow automation, customer success engineering, admin support and social media.</p>
 <form id="searchForm"><label><i data-i="search"></i><input type="search" id="query" aria-label="Keywords" placeholder="Job title, keyword, or company"></label><label><i data-i="map-pin"></i><input type="search" id="place" aria-label="Location" placeholder="Any location" list="locations"><datalist id="locations"></datalist></label><button class="primary">Search jobs</button></form>
 </div></section>
 <div class="wrap tracks" role="navigation" aria-label="Job collections"><button data-tab="">All jobs</button><button data-tab="africa">Africa</button><button data-tab="sponsorship">Sponsorship</button><div class="jobActions"><button id="sources"><i data-i="layers"></i>Sources</button><button id="saveQuery"><i data-i="bookmark-plus"></i>Save search</button></div></div>
 <div id="scope" class="wrap"></div>
+<div class="wrap marketOptions"><label for="market"><i data-i="globe"></i> Hiring region</label><select id="market" aria-label="Hiring region"><option value="">All regions</option><option>Africa</option><option>Europe</option><option>Asia</option><option>Latin America</option><option>North America</option><option>Oceania</option></select><span id="marketNote" aria-live="polite"></span></div>
 <div class="wrap" id="africaOptions" hidden><label><input type="checkbox" id="regional"> Also show country-specific and EMEA jobs</label></div>
 <div class="wrap" id="socialLinks"></div>
 <main class="wrap"><aside><div class="row"><strong><i data-i="sliders-horizontal"></i>Filters</strong><button class="link" id="reset">Clear all</button></div><div id="options"></div></aside>
@@ -35,5 +36,5 @@
 </div>
 </footer>
 <dialog><button aria-label="Close" id="close"><i data-i="x"></i></button><section id="detail"></section></dialog>
-<script defer src="roles.js"></script><script defer src="feed.js?v=2"></script><script defer src="icons.js"></script><script defer src="app.js?v=2"></script>
+<script defer src="roles.js?v=3"></script><script defer src="feed.js?v=2"></script><script defer src="icons.js"></script><script defer src="app.js?v=3"></script>
 </html>

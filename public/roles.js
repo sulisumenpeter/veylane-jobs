@@ -2,6 +2,7 @@
 const fields={
  'AI Engineering':'code-xml',
  'Workflow Automation':'workflow',
+ 'Customer Success Engineer':'headset',
  'Virtual Assistant':'headset',
  'Executive Assistant':'calendar-check',
  'Social Media Manager':'megaphone',
@@ -14,6 +15,7 @@ const fields={
  'Data Entry':'keyboard'
 }
 const roleAliases=[
+ [/\b(?:customer[ -]success[ -]+(?:technical[ -]+|solutions?[ -]+)?engineer(?:s|ing)?|cse)\b/i,'Customer Success Engineer'],
  [/\b(?:ai |data )?(?:annotations?|annotators?|labell?ing|labell?ers?)\b/i,'AI Annotation'],
  [/\b(?:ai )?voice (?:training|trainers?)\b/i,'AI Voice Training'],
  [/\b(?:ai training(?: & evaluation)?|ai trainers?|ai evaluators?)\b/i,'AI Training & Evaluation'],

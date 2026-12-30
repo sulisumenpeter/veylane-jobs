@@ -44,11 +44,15 @@ def job(title,company,url,location,posted,kind='',mode='',pay='',description='',
     return dict(expires=expires,title=html.unescape(title.strip()),company=company,url=url,location=location or 'Location unspecified',posted=posted,kind=kind,mode=mode or ('Remote' if 'remote' in location.lower() else 'Hybrid' if 'hybrid' in location.lower() else ''),pay=pay or '',description=description.strip(),logo=logo)
 
 companies={'supabase':'Supabase','openai':'OpenAI','n8n':'n8n','cohere':'Cohere','elevenlabs':'ElevenLabs','ramp':'Ramp','perplexity':'Perplexity','zapier':'Zapier'}
-def ashby(key,name):
+def ashby(key,name,only_cse=False):
     for j in get('https://api.ashbyhq.com/posting-api/job-board/'+key+'?includeCompensation=true')['jobs']:
-        if j.get('isListed') is False: continue
+        if j.get('isListed') is False or (only_cse and not customer_success(j['title'])): continue
+        locations=[j['location']]
+        if customer_success(j['title']):
+            locations.extend(x.get('location') for x in j.get('secondaryLocations') or [] if isinstance(x,dict))
+        location=' / '.join(dict.fromkeys(filter(None,locations)))
         pay=(j.get('compensation') or {}).get('compensationTierSummary') or ''
-        yield job(j['title'],name,j['jobUrl'],j['location'],date(j['publishedAt']),{'FullTime':'Full-time','PartTime':'Part-time','Intern':'Internship'}.get(j['employmentType'],j['employmentType']),{'OnSite':'On-site'}.get(j.get('workplaceType'),j.get('workplaceType')),pay.split('•')[0].strip(),j.get('descriptionPlain') or '',key if key in companies else '',expires=deadline(j))
+        yield job(j['title'],name,j['jobUrl'],location,date(j['publishedAt']),{'FullTime':'Full-time','PartTime':'Part-time','Intern':'Internship'}.get(j['employmentType'],j['employmentType']),{'OnSite':'On-site'}.get(j.get('workplaceType'),j.get('workplaceType')),pay.split('•')[0].strip(),j.get('descriptionPlain') or '',key if key in companies else '',expires=deadline(j))
 for key,name in companies.items():feeds[name]=lambda k=key,n=name:ashby(k,n)
 african=re.compile(r"\b(?:Africa|Algeria|Angola|Benin|Botswana|Burkina Faso|Burundi|Cabo Verde|Cape Verde|Cameroon|Central African Republic|Chad|Comoros|Congo|Côte d.Ivoire|Ivory Coast|Djibouti|Egypt|Equatorial Guinea|Eritrea|Eswatini|Ethiopia|Gabon|Gambia|Ghana|Guinea|Kenya|Lesotho|Liberia|Libya|Madagascar|Malawi|Mali|Mauritania|Mauritius|Morocco|Mozambique|Namibia|Niger|Nigeria|Rwanda|São Tomé|Senegal|Seychelles|Sierra Leone|Somalia|Sudan|Tanzania|Togo|Tunisia|Uganda|Zambia|Zimbabwe|Lagos|Nairobi|Cape Town|Johannesburg|Accra|Cairo|Kampala|Kigali|Casablanca)\b",re.I)
 def greenhouse(key,name):
@@ -123,7 +127,7 @@ def workable_search():
     # Keep the request budget within the search service's observed limit.
     terms=['virtual assistant','executive assistant','social media manager','workflow automation',
            'data entry','AI trainer','AI engineer','machine learning','automation specialist',
-           'AI specialist','AI researcher','n8n']
+           'AI specialist','AI researcher','n8n','customer success engineer']
     for row in search_pages(['https://jobs.workable.com/api/v1/jobs?query='+quote(term) for term in terms]):
         if row.get('state')!='published':continue
         places=[loc for loc in row.get('locations') or [] if loc!='TELECOMMUTE']
@@ -196,7 +200,7 @@ def task_listings():
 
 def himalayas():
     queries=['AI','machine learning','automation','social media manager','executive assistant','virtual assistant',
-             'AI trainer','AI evaluator','AI engineer','AI developer','AI automation','n8n','workflow','LLM','AI rater']
+             'AI trainer','AI evaluator','AI engineer','AI developer','AI automation','n8n','workflow','LLM','AI rater','customer success engineer']
     urls=['https://himalayas.app/jobs/api/search?q='+quote(term)+'&worldwide=true' for term in queries]
     urls.extend(urls[0]+'&page='+str(page) for page in range(2,6))
     for row in search_pages(urls):
@@ -212,6 +216,29 @@ def himalayas():
     yield from task_listings()
 feeds['Himalayas']=himalayas
 
+def regional_customer_success():
+    # Separate regional lane: preserve the existing worldwide-only Himalayas
+    # feed and all of its existing eligibility checks.
+    base='https://himalayas.app/jobs/api/search?q='+quote('customer success engineer')
+    for row in search_pages([base,base+'&country=NG',base+'&country=ZA',base+'&page=2']):
+        if not customer_success(row['title']):continue
+        places=row.get('locationRestrictions')
+        if not isinstance(places,list) or not places:continue
+        if any(not isinstance(p,str) for p in places):continue
+        body=clean_body(row.get('description') or '')
+        region=re.search(r'\b(?:EMEA|APAC|LATAM|Americas)\b',row['title'],re.I)
+        loc=(region[0].upper()+' (check eligible countries)' if region and len(places)>4
+             else ' / '.join(places) if len(places)<=4 else f'{len(places)} listed countries')
+        j=job(row['title'],row['companyName'],row['applicationLink'],loc,int(row['pubDate']),
+              row.get('employmentType','').replace(' Time','-time'),'Remote',description=body,
+              expires=int(row.get('expiryDate') or 0))
+        j['countries']=places
+        # Explicit regional market labels remain the source's advertised
+        # region, even if its long country list contains stray territories.
+        if region and len(places)>4:j['market_location']=region[0].upper()
+        yield j
+feeds['Himalayas Regional CSE']=regional_customer_success
+
 def weworkremotely():
     for row in ET.fromstring(get('https://weworkremotely.com/remote-jobs.rss')).findall('.//item'):
         if row.findtext('region')!='Anywhere in the World' or row.findtext('country') or row.findtext('state'):continue
@@ -220,6 +247,28 @@ def weworkremotely():
         end=row.findtext('expires_at')
         yield job(title,company,row.findtext('link'),'Anywhere in the World',int(parsedate_to_datetime(row.findtext('pubDate')).timestamp()),(row.findtext('type') or '').replace('-Time','-time'),'Remote',description=clean_body(row.findtext('description')),expires=int(parsedate_to_datetime(end).timestamp()) if end else 0)
 feeds['We Work Remotely']=weworkremotely
+
+# Geographic browsing uses advertised location fields, never employer headquarters,
+# applicant nationality or mentions in a description. The market labels are
+# discovery filters, not a claim that every resident is eligible.
+market_order=('Africa','Europe','Asia','Latin America','North America','Oceania')
+market_patterns={
+ 'Africa':re.compile(african.pattern+r'|\b(?:South Sudan|Guinea-Bissau|Western Sahara|Algiers|Dakar|Abuja|Enugu|Port Harcourt|Dar es Salaam|Addis Ababa)\b',re.I),
+ 'Europe':re.compile(r'\b(?:Europe|European Union|EU|United Kingdom|UK|England|Scotland|Wales|Northern Ireland|Ireland|Albania|Andorra|Austria|Belarus|Belgium|Bosnia|Bulgaria|Croatia|Cyprus|Czechia|Czech Republic|Denmark|Estonia|Finland|France|Germany|Greece|Hungary|Iceland|Italy|Kosovo|Latvia|Liechtenstein|Lithuania|Luxembourg|Malta|Moldova|Monaco|Montenegro|Netherlands|North Macedonia|Norway|Poland|Portugal|Romania|San Marino|Serbia|Slovakia|Slovenia|Spain|Sweden|Switzerland|Ukraine|Berlin|Naples|London|Paris|Amsterdam|Dublin|Madrid|Lisbon|Barcelona|Warsaw|Milan|Prague|Stockholm|Copenhagen|Helsinki|Munich|Vienna|Brussels|Zurich|Tallinn|Bucharest)\b',re.I),
+ 'Asia':re.compile(r'\b(?:Asia|APAC|APJ|Asia-Pacific|Middle East|MENA|MEA|Afghanistan|Armenia|Azerbaijan|Bahrain|Bangladesh|Bhutan|Brunei|Cambodia|China|Hong Kong|India|Indonesia|Iran|Iraq|Israel|Japan|Jordan|Kazakhstan|Kuwait|Kyrgyzstan|Laos|Lebanon|Malaysia|Maldives|Mongolia|Myanmar|Nepal|North Korea|Oman|Pakistan|Palestine|Philippines|Qatar|Saudi Arabia|KSA|Singapore|South Korea|Sri Lanka|Syria|Taiwan|Tajikistan|Thailand|Timor-Leste|Turkey|Türkiye|Turkmenistan|United Arab Emirates|UAE|Uzbekistan|Vietnam|Yemen|Davao|Manila|Tokyo|Seoul|Bengaluru|Bangalore|Mumbai|Dubai|Abu Dhabi|Riyadh|Doha|Jakarta|Kuala Lumpur|Bangkok|Taipei|Tel Aviv)\b',re.I),
+ 'Latin America':re.compile(r'\b(?:Latin America|LATAM|South America|Central America|Caribbean|Argentina|Belize|Bolivia|Brazil|Chile|Colombia|Costa Rica|Cuba|Dominican Republic|Ecuador|El Salvador|Guatemala|Guyana|Haiti|Honduras|Jamaica|Mexico|Nicaragua|Panama|Paraguay|Peru|Puerto Rico|Suriname|Trinidad and Tobago|Uruguay|Venezuela|Bras[ií]lia|S[aã]o Paulo|Rio de Janeiro|Buenos Aires|Bogot[aá]|Medell[ií]n|Mexico City|Lima|Santiago|Montevideo|San Jos[eé])\b',re.I),
+ 'North America':re.compile(r'\b(?:North America|United States(?: of America)?|USA|U\.S\.A?\.?|US|Canada|New York|San Francisco|Los Angeles|Seattle|Boston|Chicago|Washington DC|Toronto|Vancouver|Montreal|Austin|Denver)\b',re.I),
+ 'Oceania':re.compile(r'\b(?:Oceania|Australia|New Zealand|Fiji|Papua New Guinea|Samoa|Tonga|Vanuatu|Solomon Islands|Sydney|Melbourne|Brisbane|Perth|Auckland|Wellington|APAC|Asia-Pacific)\b',re.I)
+}
+def hiring_markets(j):
+    if j.get('region')=='Worldwide' and j.get('reachEvidence'):
+        return list(market_order)
+    loc=j.get('market_location') or ' / '.join([j.get('location',''),*(j.get('countries') or [])])
+    matches={name for name,pattern in market_patterns.items() if pattern.search(re.sub(r'\bPapua New Guinea\b','',loc,flags=re.I) if name=='Africa' else loc)}
+    if re.search(r'\bEMEA\b',loc,re.I):matches.update(('Europe','Africa','Asia'))
+    if re.search(r'\b(?:MEA|MENA)\b',loc,re.I):matches.update(('Africa','Asia'))
+    if re.search(r'\bAmericas\b',loc,re.I):matches.update(('North America','Latin America'))
+    return [name for name in market_order if name in matches]
 
 def eligibility(j):
     text=' '.join(j['description'].split())
@@ -237,6 +286,7 @@ def eligibility(j):
     elif not broad and (african.search(loc) or any(african.search(c) for c in j.get('countries',[]))):j['region']='Africa'
     elif j['source']=='Canonical' and 'EMEA' in loc:j['region']='Regional'
     else:j['region']=''
+    j['markets']=hiring_markets(j)
     j['description']=j['description'][:2500 if j['source'] in ('Jobgether','Workable') else 4500]
 feeds['Anthropic']=lambda:greenhouse('anthropic','Anthropic')
 feeds['Scale AI']=lambda:greenhouse('scaleai','Scale AI')
@@ -272,7 +322,12 @@ def community(name,slug,logo):
         yield job(re.sub(r'^\[?hiring\]?[: \-]*','',title,flags=re.I),name,item.findtext('link'),'Worldwide' if 'anywhere in the world' in title.lower() else 'See posting',stamp,kind,'Remote' if 'remote' in title.lower() else '',description='Community posting. Verify the client and terms before sharing personal details.\n\n'+text.strip(),logo=logo,expires=stamp+MAX_AGE)
 feeds['n8n Community']=lambda:community('n8n Community','n8n.io/c/jobs/13','n8n')
 feeds['Make Community']=lambda:community('Make Community','make.com/c/hire-a-pro/50','make')
+customer_success_pattern=r'\bcustomer[ -]success[ -]+(?:technical[ -]+|solutions?[ -]+)?engineer(?:s|ing)?\b'
+def customer_success(title):
+    return bool(re.search(customer_success_pattern,title,re.I))
+
 support_rules=[
+ ('Customer Success Engineer',customer_success_pattern),
  ('Virtual Assistant',r'\bvirtual (?:administrative |personal |executive |office |admin )?assistants?\b'),
  ('Executive Assistant',r'\bexecutive (?:administrative |personal |admin )?assistants?\b|\bexecutive business partner\b'),
  ('Social Media Manager',r'\bsocial media(?: [\w&/,-]+){0,4} (?:managers?|lead)\b|\b(?:manager|head|director)[, ]+(?:of )?social media\b')]
@@ -296,6 +351,26 @@ employers={
 for slug,label in employers.items():
     feeds[label]=lambda k=slug,n=label:greenhouse(k,n)
 feeds['Pearl Talent']=lambda:workable('pearltalent','Pearl Talent')
+
+# Dedicated employer-first CSE discovery. Each is an identified public
+# company ATS board (not scraped applicant data or a third-party repost).
+for slug,label in {'refoldai':'Refold AI','hightouch-inc':'Hightouch','retell-ai':'Retell AI',
+                   'vClusterLabs':'vCluster Labs','incident':'incident.io','redis':'Redis',
+                   'neara':'Neara','resend':'Resend'}.items():
+    feeds[label]=lambda k=slug,n=label:ashby(k,n,only_cse=True)
+
+def lever_cse(slug,name):
+    for row in get('https://api.lever.co/v0/postings/'+slug+'?mode=json'):
+        if not customer_success(row['text']):continue
+        cat=row.get('categories') or {}
+        locations=[cat.get('location'),*(cat.get('allLocations') or []),row.get('country')]
+        location=' / '.join(dict.fromkeys(filter(None,locations)))
+        yield job(row['text'],name,row['hostedUrl'],location,row['createdAt']//1000,
+                  cat.get('commitment',''),(row.get('workplaceType') or '').capitalize(),
+                  description=clean_body(row.get('descriptionPlain') or ''),expires=deadline(row))
+feeds['Wing Assistant']=lambda:lever_cse('getwingapp','Wing Assistant')
+feeds['Ethena']=lambda:lever_cse('ethena','Ethena')
+
 
 def nomads():
     for row in get('https://www.workingnomads.com/api/exposed_jobs/'):
@@ -465,7 +540,7 @@ def founder_posts():
 feeds['Hacker News · Who is hiring?']=founder_posts
 
 def linkedin_jobs():
-    terms='"AI Engineer" OR "Machine Learning" OR "Workflow Automation" OR "Virtual Assistant" OR "Executive Assistant" OR "Social Media Manager"'
+    terms='"AI Engineer" OR "Machine Learning" OR "Workflow Automation" OR "Virtual Assistant" OR "Executive Assistant" OR "Social Media Manager" OR "Customer Success Engineer"'
     page=get('https://www.linkedin.com/jobs/search/?keywords='+quote(terms)+'&location=Africa&f_TPR=r2592000&sortBy=DD')
     if 'base-search-card__title' not in page and 'jobs-search-no-results' not in page:
         raise ValueError('LinkedIn listings unavailable')
@@ -500,7 +575,7 @@ def hiring_post(text,permalink,posted,author):
                description='Community hiring post. Verify the employer and terms before applying.\n\n'+text)
 
 def x_posts():
-    query='(hiring OR "job opening") ("AI engineer" OR "machine learning" OR "workflow automation" OR "virtual assistant" OR "executive assistant" OR "social media manager") -is:retweet -is:reply'
+    query='(hiring OR "job opening") ("AI engineer" OR "machine learning" OR "workflow automation" OR "virtual assistant" OR "executive assistant" OR "social media manager" OR "customer success engineer") -is:retweet -is:reply'
     data=social_api('https://api.x.com/2/tweets/search/recent?tweet.fields=created_at&expansions=author_id&user.fields=username&max_results=50&query='+quote(query),os.environ['X_BEARER_TOKEN'])
     authors={user['id']:user['username'] for user in data.get('includes',{}).get('users',[])}
     for post in data.get('data',[]):
@@ -548,6 +623,8 @@ def collect(name):
                 if re.search(pattern,t) or (cat=='Workflow Automation' and name.endswith(' Community') and re.search(r'auto(mation|mated)|n8n|workflow|make \+',t)):
                     if cat=='AI Engineering' and not re.search('engineer|develop|scientist|architect|programmer|technician',t):cat='AI Product & Operations'
                     j.update(category=cat,source=name)
+                    if cat=='Customer Success Engineer':
+                        j['directEmployer']=name!='Jobgether' and name==j['company'] and j['url'].startswith(('https://jobs.ashbyhq.com/','https://job-boards.greenhouse.io/','https://boards.greenhouse.io/','https://jobs.lever.co/'))
                     eligibility(j)
                     if name in ('Himalayas','We Work Remotely','Real Work From Anywhere') and not j.get('reachEvidence'):break
                     # Keep the combined serverless feed small after checking the full text.
@@ -560,7 +637,9 @@ def collect(name):
         print(name,e,flush=True)
 cache=Path('public/jobs.json')
 def snapshot():
-    return json.loads(cache.read_text()) if cache.exists() else {'updated':0,'jobs':[],'sources':{}}
+    data=json.loads(cache.read_text()) if cache.exists() else {'updated':0,'jobs':[],'sources':{}}
+    for j in data['jobs']:j.setdefault('markets',hiring_markets(j))
+    return data
 
 def feed_bytes(data, view):
     if view=='view=cards':
@@ -582,15 +661,38 @@ def prune(data,now):
         source=data['sources'][j['source']]
         if not current(j,now):continue
         if now-source['last']>=STALE_LIMIT:continue
+        j.setdefault('markets',hiring_markets(j))
         source['count']+=1
         active.append(j)
     changed=len(active)!=len(data['jobs'])
     data['jobs']=active
     return changed
 
+def job_key(j):
+    def normal(value):return re.sub(r'\W','',value.lower())
+    loc=j['location']
+    if j.get('category')=='Customer Success Engineer':
+        loc=re.sub(r'\b(?:remote|hybrid|on[ -]site)\b',' ',loc,flags=re.I)
+        for alias,full in ((r'\bKSA\b','Saudi Arabia'),(r'\bUAE\b','United Arab Emirates'),(r'\bUK\b','United Kingdom'),(r'\bUSA?\b','United States')):
+            loc=re.sub(alias,full,loc,flags=re.I)
+    return (normal(j['title']),normal(j['company']),normal(loc))
+
+def add_unique(j,jobs,seen):
+    key=job_key(j)
+    hits={seen[k] for k in (key,j['url']) if k in seen}
+    if hits:
+        if len(hits)==1:
+            i=next(iter(hits));old=jobs[i]
+            if j.get('category')=='Customer Success Engineer' and j.get('directEmployer') and not old.get('directEmployer') and old.get('category')==j['category']:
+                jobs[i]=j
+                seen[key]=seen[j['url']]=i
+        return
+    seen[key]=seen[j['url']]=len(jobs)
+    jobs.append(j)
+
 def build_feed(old):
     data=dict(jobs=[],sources={})
-    seen=set()
+    seen={}
     with ThreadPoolExecutor(9) as pool:
         for name,batch in zip(feeds,pool.map(collect,feeds)):
             ok=batch is not None
@@ -602,10 +704,7 @@ def build_feed(old):
                 batch=[j for j in old['jobs'] if j['source']==name]
             for j in batch:
                 if not current(j,now):continue
-                key=tuple(re.sub(r'\W','',j[k].lower()) for k in ('title','company','location'))
-                if key in seen or j['url'] in seen:continue
-                seen.update((key,j['url']))
-                data['jobs'].append(j)
+                add_unique(j,data['jobs'],seen)
     data['updated']=int(time.time())
     prune(data,data['updated'])
     return data
