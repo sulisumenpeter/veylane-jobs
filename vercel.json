@@ -4,7 +4,11 @@
   "functions": {
     "api/jobs.py": {
       "maxDuration": 180,
-      "includeFiles": "public/jobs.json"
+      "includeFiles": "{public/jobs.json,trust.py,job_detail.py,server.py}"
+    },
+    "api/newsletter.py": {
+      "maxDuration": 30,
+      "includeFiles": "newsletter_service.py"
     }
   },
   "headers": [
@@ -25,6 +29,16 @@
           "value": "public, max-age=300, stale-while-revalidate=3600"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/job/:id",
+      "destination": "/api/jobs?view=job&id=:id"
+    },
+    {
+      "source": "/jobs-sitemap.xml",
+      "destination": "/api/jobs?view=sitemap"
     }
   ]
 }

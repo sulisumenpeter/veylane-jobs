@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Discover fresh opportunities by skills, role and advertised hiring location. See transparent matches and skill gaps.">
+<title>Find your fit | Veylane Jobs</title>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="match.css">
+<script defer src="match.js"></script>
+</head>
+<body class="match-page">
+<header class="match-header">
+ <div class="wrap">
+  <a id="home" href="/"><svg width="30" height="29" viewBox="0 0 36 34" fill="currentColor" aria-hidden="true"><path d="M0 30 10 4h8L8 30zm11 0 10-26h8L19 30zm11 0 7-18 5 12-2 6z"/></svg> Veylane Jobs</a>
+  <div class="match-nav"><a href="/jobs.html">All jobs</a><a href="/match.html" aria-current="page">Find your fit</a><button type="button" id="match-theme" aria-label="Toggle light or dark mode">◐</button></div>
+ </div>
+</header>
+<section class="match-hero">
+ <div class="wrap match-hero-grid">
+  <div><a class="match-back" href="/jobs.html">← Back to job board</a>
+  <h1>Find roles that<br><span>fit your skills.</span></h1>
+  <p>Find opportunities that align with what you can do and where you can work. See the evidence, then decide which jobs to pursue.</p></div>
+  <div class="match-hero-note"><div class="match-note-icon" aria-hidden="true">✓</div><div><strong>Every match has a reason</strong><p>Results are scored against your selected skills and published job descriptions. The core match uses explainable rules. On supported devices you can optionally ask the local AI to organize skill-gap guidance. It is not a hiring decision.</p></div></div>
+ </div>
+</section>
+<main class="wrap match-layout" id="match-main">
+ <section class="match-controls" aria-labelledby="match-preferences">
+  <div class="match-heading-row"><h2 id="match-preferences">Your preferences</h2><button type="button" id="match-reset" class="match-link">Reset</button></div>
+  <form id="match-form">
+   <label class="match-field" for="match-category">Role family
+   <select id="match-category"><option value="">All roles</option></select></label>
+   <label class="match-field" for="match-country">Where you intend to work
+   <select id="match-country"><option value="">Any country</option></select>
+   <span class="match-hint">Choose a permitted work location, not your nationality.</span></label>
+   <label class="match-field" for="match-mode">Work model
+   <select id="match-mode"><option value="Remote">Remote only</option><option value="">All work models</option><option value="Hybrid">Hybrid</option><option value="On-site">On-site</option></select></label>
+   <label class="match-toggle"><input type="checkbox" id="match-uncertain"><span>Include locations that need confirmation<span class="match-hint">Shown separately as uncertain, never as eligible.</span></span></label>
+   <fieldset><legend>Skills you already have</legend>
+    <span class="match-hint">Select relevant skills. No CV upload or personal details required.</span>
+    <input class="match-skill-search" type="search" id="match-skill-search" aria-label="Filter skill choices" placeholder="Filter skill choices"><div class="match-chips" id="match-skills"></div>
+   </fieldset>
+   <button class="primary match-submit" id="match-submit" type="submit">Find matching jobs <span aria-hidden="true">→</span></button>
+   <p class="match-privacy">Your choices stay in this browser tab. We do not send them to employers or apply on your behalf.</p>
+  </form>
+ </section>
+ <section class="match-output" aria-labelledby="match-result-heading">
+  <div class="match-heading-row"><div><h2 id="match-result-heading">Your matches</h2><p id="match-status" role="status" aria-live="polite">Loading fresh opportunities...</p></div><button class="match-link" id="match-refresh" type="button">Refresh feed</button></div>
+  <p class="match-method">Ranking prioritizes stated work locations, then the number of matched skills. Each score shows the proportion of job-mentioned catalogue skills that you selected. Related skills not selected are suggestions to investigate, not claims that you are unqualified. Known risk-flagged listings and stale source results are excluded here. Hiring rules and job details may change.</p>
+  <div id="match-results" aria-live="polite" aria-busy="true"></div>
+  <button type="button" class="match-more" id="match-more" hidden>Show more results</button>
+ </section>
+</main>
+<footer class="siteFooter"><div class="wrap footerMain"><div class="footerBrand"><a href="/">Veylane Jobs</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div><div class="footerLinks"><a href="/jobs.html">Browse all jobs</a><a href="/jobs.html?sources">Sources</a><a href="/jobs.html?saved">Saved jobs</a><a href="/newsletter.html">Daily alerts</a><a href="/talent.html">Talent connections</a></div></div></footer>
+</body>
+</html>

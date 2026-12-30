@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Create a skills-based talent card or prepare a targeted hiring brief for human review through Veylane Jobs.">
+<title>Talent connections | Veylane Jobs</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="talent.css">
+<script defer src="talent.js"></script>
+</head>
+<body class="talent-page">
+<header class="talent-header"><div class="wrap"><a href="/" id="home"><svg width="36" height="34" viewBox="0 0 36 34" fill="currentColor" aria-hidden="true"><path d="M0 30 10 4h8L8 30zm11 0 10-26h8L19 30zm11 0 7-18 5 12-2 6z"/></svg>Veylane Jobs</a>
+<nav aria-label="Main navigation"><a href="jobs.html">Find jobs</a><a href="match.html">Job match</a><a href="talent.html" aria-current="page">Talent</a><a href="newsletter.html">Job alerts</a></nav><button id="talent-theme" type="button" aria-label="Change colour theme">Dark mode</button></div></header>
+<section class="talent-hero"><div class="wrap talent-hero-grid">
+<div><div class="talent-badge"><span></span> Human-reviewed connections</div><h1>Connect through<br><span>real skills.</span></h1><p>Give employers a clear picture of what you can do. Find talent by relevant experience, skills and advertised hiring regions, not a pile of generic applications.</p><div class="talent-hero-actions"><a class="primary" href="#candidate">Create my talent card</a><a class="talent-outline" href="#recruiter">Prepare a hiring brief</a></div></div>
+<div class="talent-principles" aria-label="How talent connections work"><strong>From information to conversation</strong><ol><li><span>01</span><div><b>Describe relevant skills</b><p>Include a work sample or portfolio and a role preference.</p></div></li><li><span>02</span><div><b>Choose who can review it</b><p>Your card stays in this page until you copy it or open an email draft.</p></div></li><li><span>03</span><div><b>Make a human connection</b><p>Veylane can review your request. There is no automatic application or guaranteed introduction.</p></div></li></ol></div>
+</div></section>
+<main class="wrap talent-main">
+<section class="talent-toolbar"><div><h2>Start a targeted connection</h2><p>Free to create. Share only what is useful to your next step.</p></div><a href="jobs.html">Browse live jobs ↗</a></section>
+<noscript><p>Enable JavaScript to build a local preview. No information is sent by these forms.</p></noscript><div class="talent-grid">
+<section class="talent-panel" id="candidate" aria-labelledby="candidate-title">
+<div class="talent-tag">For candidates</div><h2 id="candidate-title">Your talent card</h2><p>Describe the skills you can demonstrate. No CV upload, identity documents, photograph or private contact fields.</p>
+<form id="candidate-form" novalidate>
+<label for="c-role">Target role<select id="c-role" name="role" required><option value="">Select a role</option></select></label>
+<label for="c-skills">Relevant skills <small>Up to 12, comma-separated</small><input id="c-skills" name="skills" type="text" required maxlength="400" placeholder="Python, n8n, API integration" autocomplete="off"></label>
+<label for="c-region">Region you can work from<select id="c-region" name="region" required><option value="">Choose your region</option></select></label>
+<label for="c-mode">Work arrangement<select id="c-mode" name="mode" required><option>Remote</option><option>Hybrid</option><option>On-site</option><option>Any</option></select></label>
+<label for="c-proof">Public portfolio or work sample <small>Optional</small><input id="c-proof" name="proof" type="url" maxlength="300" placeholder="https://example.com/portfolio" autocomplete="off"></label>
+<label for="c-summary">What can you deliver? <small>Maximum 360 characters</small><textarea id="c-summary" name="summary" rows="4" maxlength="360" placeholder="Describe a relevant result or project without client-confidential details."></textarea></label>
+<button class="primary" id="candidate-build" type="button">Preview talent card</button>
+<div id="candidate-error" class="talent-error" role="alert" hidden></div>
+</form>
+<div id="candidate-preview" class="talent-preview" hidden>
+<h3>Shareable card preview</h3><pre id="candidate-card"></pre><p>Your card is only visible to you unless you choose to share it.</p>
+<div class="talent-actions"><button type="button" id="copy-card" class="talent-secondary">Copy skills card</button><button type="button" id="clear-card" class="talent-secondary">Clear card</button></div>
+<label class="talent-consent"><input type="checkbox" id="candidate-consent"> I choose to share this information and my sending email only with Veylane for human review and possible relevant introductions. I can ask to withdraw it at any time.</label>
+<button type="button" id="candidate-email" class="primary" disabled>Open review email draft</button>
+<p class="talent-fine">Nothing has been submitted. Your email application opens a draft for you to review and send yourself. Veylane does not publish your card or contact employers automatically.</p>
+</div>
+</section>
+<section class="talent-panel" id="recruiter" aria-labelledby="recruiter-title">
+<div class="talent-tag">For employers and recruiters</div><h2 id="recruiter-title">Your hiring brief</h2><p>Share a real vacancy and the skills needed. Veylane can review the brief before introducing a consenting candidate.</p>
+<form id="recruiter-form" novalidate>
+<label for="r-company">Company name<input id="r-company" name="company" type="text" required maxlength="100" autocomplete="organization" placeholder="e.g. Acme Studio"></label>
+<label for="r-site">Official company website<input id="r-site" name="website" type="url" required maxlength="200" placeholder="https://company.example" autocomplete="url"></label>
+<label for="r-email">Business contact email<input id="r-email" name="email" type="email" required maxlength="180" placeholder="hiring@company.example" autocomplete="email"></label>
+<label for="r-title">Vacancy title<input id="r-title" name="title" type="text" maxlength="100" required placeholder="Customer Success Engineer"></label>
+<label for="r-role">Role category<select id="r-role" name="role" required><option value="">Select a role</option></select></label>
+<label for="r-skills">Required skills <small>Up to 12, comma-separated</small><input id="r-skills" name="skills" required maxlength="400" placeholder="APIs, technical support, SQL" autocomplete="off"></label>
+<label for="r-region">Advertised hiring region<select id="r-region" name="region" required><option value="">Select an explicit hiring region</option></select></label>
+<label for="r-mode">Work arrangement<select id="r-mode" name="mode" required><option>Remote</option><option>Hybrid</option><option>On-site</option><option>Any</option></select></label>
+<button type="button" id="recruiter-build" class="primary">Preview hiring brief</button>
+<div id="recruiter-error" class="talent-error" role="alert" hidden></div>
+</form>
+<div id="recruiter-preview" class="talent-preview" hidden>
+<h3>Private hiring brief</h3><pre id="recruiter-card"></pre>
+<p>The company and vacancy are not verified by this form. Veylane needs to verify them before any introduction.</p>
+<label class="talent-consent"><input id="recruiter-consent" type="checkbox"> I confirm this is a genuine hiring enquiry and consent to sharing this business brief with Veylane for human review. I won't request private candidate data without consent.</label>
+<button id="recruiter-email" type="button" class="primary" disabled>Open hiring enquiry draft</button><button type="button" class="talent-secondary talent-clear" id="clear-brief">Clear private brief</button>
+<p class="talent-fine">Review and send the email from your own account. Opening a draft does not submit or publish a vacancy.</p>
+</div>
+</section>
+</div>
+<section class="talent-panel talent-match" aria-labelledby="comparison-title">
+<div class="talent-tag">Transparent matching</div><h2 id="comparison-title">See how a match is assessed</h2><p>Compare the two previews above on this device, or try synthetic examples. This is a transparent skills and preference comparison, not AI screening, a hiring decision or a public talent database.</p>
+<div class="talent-actions"><button class="primary" type="button" id="compare-card" disabled>Compare my previews</button><button type="button" class="talent-secondary" id="compare-sample">Try a fictional example</button></div>
+<div class="talent-comparison" id="comparison" aria-live="polite" hidden></div>
+<p class="talent-fine">Region matching is a broad discovery signal only. Country, work authorization, time zone, employer conditions and capability must be verified separately.</p>
+</section>
+<section class="talent-panel talent-pilot"><div class="talent-tag">Employer pilot</div><h2>Hire with Veylane, one genuine role at a time</h2><p>Request a free pilot listing review. Job search and applications stay free for candidates. Once we have validated the audience and demand, optional employer plans may include paid featured listings at $29–$49 and repeat hiring packages at $99/month. These are proposed prices, not active offers or guaranteed placements.</p><a href="#recruiter" class="talent-secondary">Discuss a pilot listing ↗</a></section>
+<section class="talent-privacy" aria-labelledby="privacy-title"><div><h2 id="privacy-title">Your information, your choice.</h2><p>There is no public candidate directory or automatic profile storage. The page does not transmit or save form data. Copying a card or sending a review email is voluntary. The email is then retained by the recipient's normal email service. To withdraw a previous review request, contact Veylane and identify the request from the same sending address.</p></div><a class="talent-secondary" id="withdraw" href="mailto:sulisumenpeter.tech@gmail.com?subject=Withdraw%20my%20Veylane%20talent%20review%20request">Request withdrawal</a></section>
+</main>
+<footer class="siteFooter"><div class="wrap footerMain"><div class="footerBrand"><a href="/">Veylane Jobs</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div><div class="footerLinks"><a href="jobs.html">Find jobs</a><a href="match.html">Job match</a><a href="newsletter.html">Job alerts</a><a href="talent.html">Talent connections</a></div></div></footer>
+</body>
+</html>

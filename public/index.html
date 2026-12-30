@@ -20,6 +20,7 @@
 <p>Train AI models, label data, record voice samples or enter data from home. Explore AI engineering, workflow automation, virtual and executive assistant jobs, and social media roles.</p>
 <form action="jobs.html"><label><i data-i="search"></i><input type="search" name="q" aria-label="Search jobs" placeholder="Job title or keyword"></label><button>Find jobs <i data-i="arrow-right"></i></button></form>
 <div class="popular" aria-label="Remote job searches">Remote <a href="jobs.html?category=AI+Annotation">AI annotation</a><a href="jobs.html?q=AI+training+generalist">AI training generalist</a><a href="jobs.html?category=AI+Voice+Training">Voice training</a><a href="jobs.html?category=Data+Entry">Data entry</a></div>
+<a class="heroAlerts" href="#daily-alerts"><i data-i="mail"></i> Get new jobs in your inbox</a>
 <div class="popular">Popular <a href="jobs.html?category=Virtual+Assistant">VA</a><a href="jobs.html?category=Executive+Assistant">Executive assistant</a><a href="jobs.html?category=Social+Media+Manager">Social media</a><a href="jobs.html?category=Workflow+Automation">Automation</a><a href="jobs.html?q=AI">AI</a><a href="jobs.html?category=Customer+Success+Engineer">Customer Success Engineer</a></div>
 </div>
 <div class="portrait">
@@ -28,6 +29,14 @@
 <a href="jobs.html" class="total"><i data-i="briefcase-business"></i><div><strong id="total">—</strong>Open jobs</div></a>
 </div></div></section>
 <section class="brands" aria-label="Browse jobs by company"><div class="wrap"></div></section>
+<section class="wrap section discoveryBlock" id="discovery">
+<div class="row"><h2>Find better opportunities, not just more jobs.</h2><a href="jobs.html" class="pillLink">Browse jobs <i data-i="arrow-right"></i></a></div>
+<p>Search directly, explore jobs that match your skills, and check source evidence before applying. Job searching and applications are free.</p>
+<div class="discoveryGrid">
+ <a href="match.html"><i data-i="search"></i><h3>Find your fit</h3><p>Compare your skills with live roles and review the evidence behind each match.</p><span>Find roles <i data-i="arrow-right"></i></span></a>
+ <a href="newsletter.html"><i data-i="mail"></i><h3>Daily job alerts</h3><p>Explore fresh openings by category and hiring region, and opt in to email updates when available.</p><span>Explore alerts <i data-i="arrow-right"></i></span></a>
+ <a href="talent.html"><i data-i="briefcase-business"></i><h3>Connect with talent</h3><p>Share a relevant role or create a skills profile for a human-reviewed introduction.</p><span>Explore talent <i data-i="arrow-right"></i></span></a>
+</div></section>
 <section class="wrap section" id="categories"><div class="kicker">Job categories</div><div class="row"><h2>Explore by category</h2><a href="jobs.html" class="pillLink">All jobs <i data-i="arrow-right"></i></a></div><div class="tiles"></div></section>
 <section class="soft"><div class="wrap split feature"><img loading="lazy" src="team.jpg" alt="Team discussing a project"><div><div class="kicker">International careers</div><h2>Find roles within reach</h2><p>Explore advertised hiring locations across Africa, Europe, Asia, Latin America, North America and Oceania. Compare employers’ location requirements and visa sponsorship before applying.</p><a href="jobs.html?africa"><i data-i="globe"></i> Jobs open to Africa <i data-i="arrow-right"></i></a><a href="jobs.html?sponsorship"><i data-i="briefcase-business"></i> Visa sponsorship <i data-i="arrow-right"></i></a><div class="marketLinks" aria-label="Browse jobs by hiring region">
 <a href="jobs.html?market=Africa">Africa</a><a href="jobs.html?market=Europe">Europe</a><a href="jobs.html?market=Asia">Asia</a><a href="jobs.html?market=Latin+America">Latin America</a><a href="jobs.html?market=North+America">North America</a><a href="jobs.html?market=Oceania">Oceania</a></div></div></div></section>
@@ -82,12 +91,30 @@
   </section>
 </div>
 <script type="module" src="career-services.js"></script>
+<section id="daily-alerts" class="homeAlerts" aria-labelledby="home-alerts-title">
+<div class="wrap homeAlertsInner">
+<div class="homeAlertsText"><span class="homeAlertsIcon"><i data-i="mail"></i></span><div>
+<h2 id="home-alerts-title">New jobs. Straight to your inbox.</h2>
+<p>Fresh opportunities in AI, automation, customer success and more. Free daily job alerts, tailored if you want.</p>
+<a class="homeAlertsPreview" href="/newsletter.html#newsletter-preview">Preview today's jobs <i data-i="arrow-right"></i></a>
+</div></div>
+<form id="home-newsletter-form" method="post" action="/api/newsletter" class="homeAlertsForm">
+<label for="home-nl-email" class="homeAlertsLabel">Your email address</label>
+<div class="homeAlertsInput"><input type="email" id="home-nl-email" name="email" autocomplete="email" placeholder="you@example.com" required disabled maxlength="254"><button class="homeAlertsButton" type="submit" id="home-nl-submit" disabled>Get job alerts <span aria-hidden="true">→</span></button></div>
+<details class="homeAlertsPrefs"><summary>Personalize my alerts <span>(optional)</span></summary>
+<div class="homeAlertsOptions"><label for="home-nl-category">Job category<select id="home-nl-category" name="category"><option>All categories</option></select></label>
+<label for="home-nl-market">Hiring region<select id="home-nl-market" name="market"><option>All regions</option><option>Africa</option><option>Europe</option><option>Asia</option><option>Latin America</option><option>North America</option><option>Oceania</option></select></label></div></details>
+<div class="homeAlertsTrap" aria-hidden="true"><label>Leave blank<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+<label class="homeAlertsConsent"><input type="checkbox" name="consent" required disabled><span>Email me daily Veylane job alerts. Unsubscribe anytime.</span></label>
+<div id="home-nl-challenge"></div><p class="homeAlertsStatus" id="home-nl-status" role="status" aria-live="polite">Checking email availability…</p>
+<noscript><p>Enable JavaScript to subscribe, or <a href="/newsletter.html">preview job alerts</a>.</p></noscript>
+</form></div></section>
 <footer class="siteFooter">
 <div class="wrap footerMain">
 <div class="footerBrand"><a href="/">Veylane Jobs</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div>
-<div class="footerLinks"><a href="jobs.html">Find jobs</a><a href="jobs.html?africa">Africa</a><a href="jobs.html?sponsorship">Sponsorship</a><a href="jobs.html?saved">Saved jobs</a><a href="jobs.html?sources">Sources</a></div>
+<div class="footerLinks"><a href="jobs.html">Find jobs</a><a href="jobs.html?africa">Africa</a><a href="jobs.html?sponsorship">Sponsorship</a><a href="jobs.html?saved">Saved jobs</a><a href="jobs.html?sources">Sources</a><a href="match.html">Find your fit</a><a href="newsletter.html">Job alerts</a><a href="talent.html">Talent</a></div>
 </div>
 </footer>
 <dialog><button aria-label="Close" id="close"><i data-i="x"></i></button><section id="detail"></section></dialog>
-<script defer src="roles.js?v=3"></script><script defer src="feed.js?v=2"></script><script defer src="icons.js"></script><script defer src="landing.js"></script>
+<script defer src="roles.js?v=3"></script><script defer src="feed.js?v=2"></script><script defer src="icons.js"></script><script defer src="landing.js"></script><script defer src="newsletter-signup.js"></script><script defer src="homepage-newsletter.js"></script>
 </body></html>

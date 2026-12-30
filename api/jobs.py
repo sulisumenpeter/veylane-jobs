@@ -4,10 +4,11 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from server import HOUR, MAX_AGE, STALE_LIMIT, build_feed, feed_bytes, prune, snapshot
+from job_detail import result
 
 _lock = threading.Lock()
 _state = snapshot()
@@ -26,6 +27,15 @@ class handler(BaseHTTPRequestHandler):
             if not any(s['ok'] for s in feed['sources'].values()):
                 self.send_error(503, 'Feeds temporarily unavailable')
                 return
+            detail = result(feed,parse_qs(view),now,self.headers.get('Host','').lower()=='veylane-jobs.vercel.app')
+            if detail:
+                status,typ,body,noindex=detail
+                self.send_response(status)
+                self.send_header('Content-Type',typ)
+                self.send_header('Cache-Control','no-store')
+                if noindex:self.send_header('X-Robots-Tag','noindex, follow')
+                self.send_header('Content-Length',str(len(body)))
+                self.end_headers();self.wfile.write(body);return
             body = feed_bytes(feed, view)
             until = feed['updated'] + HOUR
             if view not in ('view=cards', 'view=board'):
