@@ -85,3 +85,38 @@ h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.048em;font-weight:650}
 .discoveryGrid>a>.icon{width:26px;height:26px;color:var(--brand)}
 .discoveryGrid h3{font-size:19px;margin:0}.discoveryGrid p{font-size:14px;font-weight:400;line-height:1.6;color:var(--muted);margin:0}.discoveryGrid span{display:flex;align-items:center;gap:8px;color:var(--brand);margin-top:auto}
 @media(max-width:800px){.discoveryGrid{grid-template-columns:1fr}.discoveryBlock .row{align-items:flex-start;flex-wrap:wrap}}
+
+/* A small, first-screen email invitation rather than a separate signup journey. */
+.heroAlerts{color:var(--lime);display:inline-flex;gap:8px;align-items:center;font-size:14px;margin-top:16px;justify-content:flex-start}
+.heroAlerts:hover{text-decoration:underline;color:#dcffa9}
+.heroAlerts svg{width:16px;height:16px}
+.homeAlerts{background:var(--paper);border-bottom:1px solid var(--line);scroll-margin-top:18px}
+.homeAlertsInner{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;padding:32px 0}
+.homeAlertsText{display:flex;gap:17px;align-items:flex-start}
+.homeAlertsIcon{display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:15px;background:var(--tint);color:var(--brand)}
+.homeAlertsIcon svg{width:25px;height:25px}
+.homeAlerts h2{font-size:clamp(23px,2.4vw,32px);line-height:1.12;letter-spacing:-.04em;margin:0 0 9px}
+.homeAlertsText p{font-size:15px;line-height:1.6;color:var(--muted);margin:0 0 9px;max-width:430px}
+.homeAlertsPreview{display:inline-flex;color:var(--brand);font-size:13px}
+.homeAlertsPreview svg{width:15px;height:15px}
+.homeAlertsForm{display:block;border:none;padding:0;background:transparent;box-shadow:none;max-width:none}
+.homeAlertsForm label{border:none!important;padding:0!important;white-space:normal}
+.homeAlertsLabel{font-size:12px;font-weight:650;margin-bottom:7px;color:var(--muted)}
+.homeAlertsInput{display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);align-items:center}
+.homeAlertsInput input{flex:1;min-width:0;padding:12px 10px;outline-offset:-2px;font-size:15px;color:var(--ink);cursor:text}
+.homeAlertsButton{display:inline-flex;background:var(--deep);color:white;border-radius:9px;padding:13px 17px;line-height:1;white-space:nowrap;font-weight:650;transition:background .2s,transform .2s}
+.homeAlertsButton:not(:disabled):hover{background:#087b6b;transform:translateY(-1px);color:white}
+.homeAlertsButton:disabled{opacity:.6;cursor:not-allowed}
+.homeAlertsPrefs{border:0;margin:11px 0 7px;padding:0;background:transparent}
+.homeAlertsPrefs summary{color:var(--brand);font-size:13px;cursor:pointer;font-weight:550}
+.homeAlertsPrefs summary span{color:var(--muted);font-weight:400}
+.homeAlertsOptions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.homeAlertsOptions label{display:grid;font-size:12px;gap:5px;color:var(--muted)}
+.homeAlertsOptions select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.homeAlertsConsent{display:flex!important;align-items:flex-start;gap:8px;font-size:12px;color:var(--muted);margin:8px 0}
+.homeAlertsConsent input{appearance:auto;width:16px!important;min-width:16px;height:16px;accent-color:var(--brand);margin:0;cursor:pointer}
+.homeAlertsTrap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.homeAlertsStatus{font-size:12px;color:var(--muted);margin:7px 0 0;line-height:1.5}
+#home-nl-challenge:not(:empty){margin:8px 0;max-width:100%}
+@media(max-width:800px){.homeAlertsInner{grid-template-columns:1fr;gap:20px;padding:27px 0}.homeAlertsIcon{width:42px;height:42px}.homeAlertsText{gap:12px}.homeAlertsForm{display:block!important}}
+@media(max-width:380px){.homeAlertsInput{flex-wrap:wrap}.homeAlertsInput input{flex-basis:100%}.homeAlertsButton{width:100%}.homeAlertsOptions{grid-template-columns:1fr}}

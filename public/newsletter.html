@@ -24,7 +24,7 @@
 <section class="nl-form-card" aria-labelledby="signup-heading">
 <h2 id="signup-heading">Make it yours</h2>
 <p>Choose your interests to preview today's selection.</p>
-<form id="newsletter-form">
+<form id="newsletter-form" method="post" action="/api/newsletter">
 <div class="nl-fields">
 <label for="nl-category">Job category<select id="nl-category" name="category"><option>All categories</option></select></label>
 <label for="nl-market">Hiring region<select id="nl-market" name="market"><option>All regions</option><option>Africa</option><option>Europe</option><option>Asia</option><option>Latin America</option><option>North America</option><option>Oceania</option></select></label>
@@ -54,6 +54,7 @@
 <footer class="siteFooter"><div class="wrap footerMain"><div class="footerBrand"><a href="/">Veylane Jobs</a><span>Powered by Lisumen Innovative Hub</span></div><div class="footerLinks"><a href="/jobs.html">Find jobs</a><a href="/jobs.html?africa">Africa</a><a href="/jobs.html?sources">Sources</a><a href="/newsletter.html">Daily alerts</a></div></div></footer>
 <script src="/roles.js?v=3" defer></script>
 <script src="/feed.js?v=2" defer></script>
-<script src="/newsletter.js" defer></script>
+<script src="/newsletter-signup.js" defer></script>
+<script src="/newsletter.js?v=2" defer></script>
 </body>
 </html>
