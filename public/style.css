@@ -215,3 +215,12 @@ details label{line-height:1.35}
 .marketOptions select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 30px 9px 12px;min-width:155px}
 .marketOptions span{font-size:13px;flex:1;min-width:180px;line-height:1.45}
 @media(max-width:480px){.marketOptions{gap:8px}.marketOptions span{flex-basis:100%}.marketOptions select{min-width:0;flex:1}}
+
+/* Additive discovery and source-evidence controls. */
+.evidenceIntro{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;margin-bottom:14px}
+.evidenceIntro a{background:var(--paper);border:1px solid var(--line);color:var(--brand);padding:9px 13px;border-radius:18px;white-space:nowrap;font-size:13px}
+.evidenceIntro span{font-size:12px;color:var(--muted);flex:1 1 190px}
+.tags .trust{background:var(--tint);color:var(--brand)}
+.tags .caution{background:#fff3d2;color:#7c4200;border:1px solid #dc9b4b}
+.sourceEvidence p{margin:8px 0;font-size:13px;line-height:1.55}.sourceEvidence a{display:inline-flex;margin:8px 14px 0 0}.sourceEvidence .caution{font-weight:600}
+@media(min-width:821px) and (max-width:1270px){header .wrap nav{gap:12px;font-size:13px}}

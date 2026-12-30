@@ -77,3 +77,11 @@ h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.048em;font-weight:650}
 .marketLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .feature .marketLinks a{display:inline-flex;width:auto;font-size:13px;padding:9px 12px;margin:0;border:1px solid var(--line);border-radius:999px;text-decoration:none;transition:background .2s,border-color .2s}
 .feature .marketLinks a:hover{border-color:var(--brand);background:var(--soft)}
+
+.discoveryBlock>p{max-width:760px;line-height:1.6;color:var(--muted);margin:12px 0 28px;font-size:16px}
+.discoveryGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.discoveryGrid>a{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:12px;padding:24px;background:var(--paper);border:1px solid var(--line);border-radius:20px;transition:transform .2s,border-color .2s}
+.discoveryGrid>a:hover{transform:translateY(-3px);border-color:var(--brand)}
+.discoveryGrid>a>.icon{width:26px;height:26px;color:var(--brand)}
+.discoveryGrid h3{font-size:19px;margin:0}.discoveryGrid p{font-size:14px;font-weight:400;line-height:1.6;color:var(--muted);margin:0}.discoveryGrid span{display:flex;align-items:center;gap:8px;color:var(--brand);margin-top:auto}
+@media(max-width:800px){.discoveryGrid{grid-template-columns:1fr}.discoveryBlock .row{align-items:flex-start;flex-wrap:wrap}}

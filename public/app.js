@@ -32,7 +32,7 @@ function age(ts){
  let m=Math.floor((Date.now()/1000-ts)/60)
  return m<1?'Just now':m<60?m+'m ago':m<1440?Math.floor(m/60)+'h ago':Math.floor(m/1440)+'d ago'
 }
-const groups={mode:'Work model',category:'Job category',source:'Source',kind:'Job type',salary:'Salary'}
+const groups={mode:'Work model',category:'Job category',source:'Source',kind:'Job type',salary:'Salary',trustTier:'Source evidence',risk:'Caution flags'}
 function filters(selected=[]){
  $('#options').innerHTML=Object.entries(groups).map(([key,name])=>{
  const counts=new Map()
@@ -88,7 +88,7 @@ $('#searchForm').onsubmit=e=>{e.preventDefault();render();$('.tools').scrollInto
 q.oninput=p.oninput=()=>render()
 function identity(j,book){
  const label=saved.includes(j.url)?'Remove from saved':'Save job'
- return '<div class="identity"><div class="logo">'+(j.logo?'<img alt="" src="logos/'+j.logo+'.png">':esc(j.company.slice(0,2).toUpperCase()))+'</div><div><h3>'+(book?'<button>'+esc(j.title)+'</button>':esc(j.title))+'</h3><div class="meta"><b>'+esc(j.company)+'</b><em></em>'+icon('map-pin')+esc(j.location)+'</div></div>'+(book?'<button class="book '+(saved.includes(j.url)?'on':'')+'" aria-label="'+label+'" title="'+label+'">'+icon('bookmark')+'</button>':'')+'</div><div class="tags">'+[['cat',j.category],['',j.kind],['mode',j.mode],['',j.directEmployer?'Direct employer':''],['',j.category==='Customer Success Engineer'&&j.markets?.length?j.markets.join(' / '):''],['pay',j.pay],['pay',j.sponsor?'Visa sponsorship':'']].map(([c,v])=>v?'<span class="'+c+'">'+esc(v)+'</span>':'').join('')+'<time>'+age(j.posted)+'</time></div>'
+ return '<div class="identity"><div class="logo">'+(j.logo?'<img alt="" src="logos/'+j.logo+'.png">':esc(j.company.slice(0,2).toUpperCase()))+'</div><div><h3>'+(book?'<button>'+esc(j.title)+'</button>':esc(j.title))+'</h3><div class="meta"><b>'+esc(j.company)+'</b><em></em>'+icon('map-pin')+esc(j.location)+'</div></div>'+(book?'<button class="book '+(saved.includes(j.url)?'on':'')+'" aria-label="'+label+'" title="'+label+'">'+icon('bookmark')+'</button>':'')+'</div><div class="tags">'+[['cat',j.category],['',j.kind],['mode',j.mode],['trust',j.trustTier|| (j.directEmployer?'Employer source':'')],['caution',j.riskFlags?.length?'Review caution flags':''],['',j.category==='Customer Success Engineer'&&j.markets?.length?j.markets.join(' / '):''],['pay',j.pay],['pay',j.sponsor?'Visa sponsorship':'']].map(([c,v])=>v?'<span class="'+c+'">'+esc(v)+'</span>':'').join('')+'<time>'+age(j.posted)+'</time></div>'
 }
 // Load searchable descriptions once per snapshot, off the card-rendering path.
 let detailRequest
@@ -122,11 +122,17 @@ function jobText(j){
  return j?.description?j.description+(j.description.length>=4490?'…':''):'See the original listing for responsibilities, requirements and application details.'
 }
 q.addEventListener('focus',loadDescriptions)
+function sourceEvidence(j){
+ const check=j.sourceCheckedAt?new Date(j.sourceCheckedAt*1000).toLocaleString():'Not available'
+ const flags=Array.isArray(j.riskFlags)?j.riskFlags:[]
+ const link=j.jobId&&/^[a-f0-9]{24}$/.test(j.jobId)?'<a class="link" href="/job/'+j.jobId+'">Shareable job details</a>':''
+ return '<blockquote class="sourceEvidence"><strong>'+esc(j.trustTier||'Source information')+'</strong><p>'+esc(j.sourceStatus||'Check original')+' · Last successful source check: '+esc(check)+'</p><p>Evidence is from the source feed, not a guarantee that an employer will hire or that a vacancy remains open.</p>'+(flags.length?'<p class="caution">Possible concerns: '+esc(flags.join('; '))+'. Verify independently before sharing information.</p>':'')+'<p>Never pay to apply or share passwords, OTPs or financial credentials.</p>'+link+'<a class="link" href="mailto:sulisumenpeter.tech@gmail.com?subject='+encodeURIComponent('Veylane job listing concern')+'&amp;body='+encodeURIComponent('Job: '+j.title+'\nSource: '+j.url+'\nConcern: ')+'">Report a listing concern</a></blockquote>'
+}
 function show(j){
  loadDescriptions()
  const countries=j.countries?'<details><summary>Eligible countries ('+j.countries.length+')</summary><p>'+esc(j.countries.join(', '))+'</p></details>':''
  const note=['AI Annotation','AI Training & Evaluation','AI Voice Training','Data Entry'].includes(j.category)?'<blockquote><strong>Remote role</strong>Confirm location and payment terms with the employer. Never pay to apply.</blockquote>':''
- modal(identity(j,false)+countries+(j.reachEvidence?'':note)+(j.reachEvidence?'<blockquote><strong>Location in the listing</strong>“'+esc(j.reachEvidence)+'” · Confirm that the employer can hire where you live.</blockquote>':'')+(j.sponsor?'<blockquote><strong>Visa sponsorship</strong>'+esc(j.sponsor)+'</blockquote>':'')+'<p>Via '+esc(j.source)+' · '+(j.posted?new Date(j.posted*1000).toLocaleDateString():'Date unavailable')+'</p><a class="primary" target="_blank" rel="noopener" href="'+esc(j.url)+'">View job & apply '+icon('arrow-up-right')+'</a><p id="job-description" aria-live="polite">'+esc(data.detailsReady?jobText(j):'Loading description…')+'</p>')
+ modal(identity(j,false)+countries+(j.reachEvidence?'':note)+(j.reachEvidence?'<blockquote><strong>Location in the listing</strong>“'+esc(j.reachEvidence)+'” · Confirm that the employer can hire where you live.</blockquote>':'')+(j.sponsor?'<blockquote><strong>Visa sponsorship</strong>'+esc(j.sponsor)+'</blockquote>':'')+sourceEvidence(j)+'<p>Via '+esc(j.source)+' · '+(j.posted?new Date(j.posted*1000).toLocaleDateString():'Date unavailable')+'</p><a class="primary" target="_blank" rel="noopener" href="'+esc(j.url)+'">View job & apply '+icon('arrow-up-right')+'</a><p id="job-description" aria-live="polite">'+esc(data.detailsReady?jobText(j):'Loading description…')+'</p>')
 }
 function socialLinks(s){
  const role=s.query||s.checks.find(([key])=>key==='category')?.[1]||''
@@ -243,6 +249,7 @@ watchFeed(next=>{
  for(let j of jobs){
   j.index=[j.title,j.category,j.category==='Workflow Automation'?'business process automation':'',j.company,j.source,j.mode,j.description].join(' ').toLowerCase()
   j.salary=j.pay?'Salary listed':''
+  j.risk=j.riskFlags?.length?'Caution flagged':''
  }
  filters(chosen.checks)
  if(!initial){

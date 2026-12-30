@@ -3,6 +3,7 @@ import json,time,re,html,urllib.request,datetime,threading,os
 from concurrent.futures import ThreadPoolExecutor
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
+from trust import evidence
 
 os.chdir(Path(__file__).parent)
 feeds={}
@@ -613,6 +614,7 @@ def collect(name):
             if task:
                 if not remote_task(j,name):continue
                 j.update(category=task,source=name)
+                j['descriptionComplete']=bool(j['description']) and len(clean_body(j['description']))<=1800
                 eligibility(j)
                 j['description']=clean_body(j['description'])
                 if len(j['description'])>1800:j['description']=j['description'][:1800].rstrip()+'…'
@@ -623,6 +625,7 @@ def collect(name):
                 if re.search(pattern,t) or (cat=='Workflow Automation' and name.endswith(' Community') and re.search(r'auto(mation|mated)|n8n|workflow|make \+',t)):
                     if cat=='AI Engineering' and not re.search('engineer|develop|scientist|architect|programmer|technician',t):cat='AI Product & Operations'
                     j.update(category=cat,source=name)
+                    j['descriptionComplete']=bool(j['description']) and len(j['description'])<=4500 and (name not in ('Jobgether','Workable') or len(j['description'])<=2500) and (name not in boards or len(j['description'])<=1700)
                     if cat=='Customer Success Engineer':
                         j['directEmployer']=name!='Jobgether' and name==j['company'] and j['url'].startswith(('https://jobs.ashbyhq.com/','https://job-boards.greenhouse.io/','https://boards.greenhouse.io/','https://jobs.lever.co/'))
                     eligibility(j)
@@ -638,12 +641,13 @@ def collect(name):
 cache=Path('public/jobs.json')
 def snapshot():
     data=json.loads(cache.read_text()) if cache.exists() else {'updated':0,'jobs':[],'sources':{}}
-    for j in data['jobs']:j.setdefault('markets',hiring_markets(j))
+    for j in data['jobs']:
+        j.setdefault('markets',hiring_markets(j))
+        j.update(evidence(j,data['sources'],time.time()))
     return data
 
 def feed_bytes(data, view):
     if view=='view=cards':
-        # Both pages need the same filtering, ranking and expiration fields.
         rows=[{k:v for k,v in job.items() if k!='description'} for job in data['jobs']]
         data=dict(data,jobs=rows)
     return json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()
@@ -662,6 +666,7 @@ def prune(data,now):
         if not current(j,now):continue
         if now-source['last']>=STALE_LIMIT:continue
         j.setdefault('markets',hiring_markets(j))
+        j.update(evidence(j,data['sources'],now))
         source['count']+=1
         active.append(j)
     changed=len(active)!=len(data['jobs'])
@@ -727,8 +732,25 @@ def loop():
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*a,**kw):super().__init__(*a,directory='public',**kw)
     def do_GET(self):
+        from urllib.parse import urlsplit,parse_qs
+        path=urlsplit(self.path)
+        params=parse_qs(path.query)
+        if path.path=="/api/newsletter":
+            from newsletter_service import handle_get
+            return handle_get(self)
+        if path.path.startswith('/job/') or path.path=='/jobs-sitemap.xml' or (path.path=='/api/jobs' and params.get('view',[''])[0] in ('job','sitemap')):
+            from job_detail import result
+            if path.path.startswith('/job/'):params={'view':['job'],'id':[path.path.removeprefix('/job/')]}
+            elif path.path=='/jobs-sitemap.xml':params={'view':['sitemap']}
+            data=snapshot();prune(data,time.time())
+            status,typ,body,noindex=result(data,params,time.time(),False)
+            self.send_response(status);self.send_header('Content-Type',typ)
+            self.send_header('Content-Length',str(len(body)));self.send_header('X-Robots-Tag','noindex, follow')
+            self.end_headers();self.wfile.write(body);return
         if self.path.partition('?')[0]=='/api/jobs':
-            body=feed_bytes(snapshot(),self.path.partition('?')[2])
+
+            data=snapshot();prune(data,time.time())
+            body=feed_bytes(data,self.path.partition('?')[2])
             self.send_response(200)
             self.send_header('Content-Type','application/json; charset=utf-8')
             self.send_header('Content-Length',str(len(body)))
@@ -748,6 +770,11 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(buf.getvalue())
             return
         super().do_GET()
+    def do_POST(self):
+        if self.path.partition('?')[0]=='/api/newsletter':
+            from newsletter_service import handle_post
+            return handle_post(self)
+        self.send_error(405)
     def end_headers(self):
         self.send_header('Cache-Control','no-cache')
         super().end_headers()
