@@ -90,8 +90,8 @@ h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.048em;font-weight:650}
 .heroAlerts{color:var(--lime);display:inline-flex;gap:8px;align-items:center;font-size:14px;margin-top:16px;justify-content:flex-start}
 .heroAlerts:hover{text-decoration:underline;color:#dcffa9}
 .heroAlerts svg{width:16px;height:16px}
-.homeAlerts{background:var(--paper);border-bottom:1px solid var(--line);scroll-margin-top:18px}
-.homeAlertsInner{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;padding:32px 0}
+.homeAlerts{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);scroll-margin-top:18px}
+.homeAlertsInner{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;padding:42px 0}
 .homeAlertsText{display:flex;gap:17px;align-items:flex-start}
 .homeAlertsIcon{display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:15px;background:var(--tint);color:var(--brand)}
 .homeAlertsIcon svg{width:25px;height:25px}

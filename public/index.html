@@ -28,24 +28,6 @@
 <img fetchpriority="high" src="hero.jpg" alt="Smiling professional at a laptop">
 <a href="jobs.html" class="total"><i data-i="briefcase-business"></i><div><strong id="total">—</strong>Open jobs</div></a>
 </div></div></section>
-<section id="daily-alerts" class="homeAlerts" aria-labelledby="home-alerts-title">
-<div class="wrap homeAlertsInner">
-<div class="homeAlertsText"><span class="homeAlertsIcon"><i data-i="mail"></i></span><div>
-<h2 id="home-alerts-title">New jobs. Straight to your inbox.</h2>
-<p>Fresh opportunities in AI, automation, customer success and more. Free daily job alerts, tailored if you want.</p>
-<a class="homeAlertsPreview" href="/newsletter.html#newsletter-preview">Preview today's jobs <i data-i="arrow-right"></i></a>
-</div></div>
-<form id="home-newsletter-form" method="post" action="/api/newsletter" class="homeAlertsForm">
-<label for="home-nl-email" class="homeAlertsLabel">Your email address</label>
-<div class="homeAlertsInput"><input type="email" id="home-nl-email" name="email" autocomplete="email" placeholder="you@example.com" required disabled maxlength="254"><button class="homeAlertsButton" type="submit" id="home-nl-submit" disabled>Get job alerts <span aria-hidden="true">→</span></button></div>
-<details class="homeAlertsPrefs"><summary>Personalize my alerts <span>(optional)</span></summary>
-<div class="homeAlertsOptions"><label for="home-nl-category">Job category<select id="home-nl-category" name="category"><option>All categories</option></select></label>
-<label for="home-nl-market">Hiring region<select id="home-nl-market" name="market"><option>All regions</option><option>Africa</option><option>Europe</option><option>Asia</option><option>Latin America</option><option>North America</option><option>Oceania</option></select></label></div></details>
-<div class="homeAlertsTrap" aria-hidden="true"><label>Leave blank<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
-<label class="homeAlertsConsent"><input type="checkbox" name="consent" required disabled><span>Email me daily Veylane job alerts. Unsubscribe anytime.</span></label>
-<div id="home-nl-challenge"></div><p class="homeAlertsStatus" id="home-nl-status" role="status" aria-live="polite">Checking email availability…</p>
-<noscript><p>Enable JavaScript to subscribe, or <a href="/newsletter.html">preview job alerts</a>.</p></noscript>
-</form></div></section>
 <section class="brands" aria-label="Browse jobs by company"><div class="wrap"></div></section>
 <section class="wrap section discoveryBlock" id="discovery">
 <div class="row"><h2>Find better opportunities, not just more jobs.</h2><a href="jobs.html" class="pillLink">Browse jobs <i data-i="arrow-right"></i></a></div>
@@ -109,6 +91,24 @@
   </section>
 </div>
 <script type="module" src="career-services.js"></script>
+<section id="daily-alerts" class="homeAlerts" aria-labelledby="home-alerts-title">
+<div class="wrap homeAlertsInner">
+<div class="homeAlertsText"><span class="homeAlertsIcon"><i data-i="mail"></i></span><div>
+<h2 id="home-alerts-title">New jobs. Straight to your inbox.</h2>
+<p>Fresh opportunities in AI, automation, customer success and more. Free daily job alerts, tailored if you want.</p>
+<a class="homeAlertsPreview" href="/newsletter.html#newsletter-preview">Preview today's jobs <i data-i="arrow-right"></i></a>
+</div></div>
+<form id="home-newsletter-form" method="post" action="/api/newsletter" class="homeAlertsForm">
+<label for="home-nl-email" class="homeAlertsLabel">Your email address</label>
+<div class="homeAlertsInput"><input type="email" id="home-nl-email" name="email" autocomplete="email" placeholder="you@example.com" required disabled maxlength="254"><button class="homeAlertsButton" type="submit" id="home-nl-submit" disabled>Get job alerts <span aria-hidden="true">→</span></button></div>
+<details class="homeAlertsPrefs"><summary>Personalize my alerts <span>(optional)</span></summary>
+<div class="homeAlertsOptions"><label for="home-nl-category">Job category<select id="home-nl-category" name="category"><option>All categories</option></select></label>
+<label for="home-nl-market">Hiring region<select id="home-nl-market" name="market"><option>All regions</option><option>Africa</option><option>Europe</option><option>Asia</option><option>Latin America</option><option>North America</option><option>Oceania</option></select></label></div></details>
+<div class="homeAlertsTrap" aria-hidden="true"><label>Leave blank<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+<label class="homeAlertsConsent"><input type="checkbox" name="consent" required disabled><span>Email me daily Veylane job alerts. Unsubscribe anytime.</span></label>
+<div id="home-nl-challenge"></div><p class="homeAlertsStatus" id="home-nl-status" role="status" aria-live="polite">Checking email availability…</p>
+<noscript><p>Enable JavaScript to subscribe, or <a href="/newsletter.html">preview job alerts</a>.</p></noscript>
+</form></div></section>
 <footer class="siteFooter">
 <div class="wrap footerMain">
 <div class="footerBrand"><a href="/">Veylane Jobs</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div>
