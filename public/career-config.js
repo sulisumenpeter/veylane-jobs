@@ -3,7 +3,6 @@
 // Leave values blank to use enquiries. No payment is collected on this site.
 export const career = {
   email: 'sulisumenpeter.tech@gmail.com',
-  whatsapp: '2347032779814', // Country code and number, digits only
   adviser: {
     name: 'Sulisumen Peter',
     headshot: 'sulisumen-peter.jpg',

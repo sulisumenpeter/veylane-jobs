@@ -3,4 +3,4 @@ __pycache__/
 .vercel/
 .env*
 
-firebase-dist/
+firebase-dist*/
