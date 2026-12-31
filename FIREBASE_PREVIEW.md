@@ -46,8 +46,14 @@ it migrates automatically to another host. If needed, add a separately
 reviewed user-controlled export/import. New Firebase uses the same underlying
 feed and existing API, without new storage or paid functions.
 
-Newsletter delivery was disabled before this migration. The preview artifact
-explicitly fails closed and makes zero recipient/provider writes. Future
-activation requires the owner's separate provider setup approval, allowed
-origin, validated Turnstile hostname and properly tested consent/double-opt-in
-flow; no credentials may be forwarded or embedded in a static build.
+Newsletter delivery was disabled before this migration. The default preview
+artifact explicitly fails closed. When an owner-approved provider setup,
+verified exact origin and tested sending pipeline exist, an optional
+`--newsletter-bridge` build routes status and consented signup to the fixed
+Vercel backend with credentials omitted. The backend only allows the exact
+owned Firebase origin and Content-Type-only POST preflight; no wildcard,
+cross-origin credentials, auth cookies or secret in static files. Every
+submission still requires consent, exact host/action Turnstile verification
+and configured double opt-in. The original same-origin path remains intact.
+Leave newsletter signup disabled until provider setup and verification are
+complete; the review-only daily digest queue cannot send mail.

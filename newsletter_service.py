@@ -54,6 +54,7 @@ class Config:
     template_id: int
     turnstile_site: str
     turnstile_secret: str
+    firebase_cross_origin: bool = False
 
     @classmethod
     def from_env(cls, env=None):
@@ -62,6 +63,14 @@ class Config:
             return None
         origin = env.get("VEYLANE_NEWSLETTER_ORIGIN", "").rstrip("/")
         if not valid_https_origin(origin):
+            return None
+        # Only the exact owned Firebase site or one explicitly verified preview
+        # channel is eligible for the cross-origin bridge. Its switch is
+        # separate from the provider enable flag.
+        firebase=origin == "https://rolesahead.web.app" or bool(
+            re.fullmatch(r"https://rolesahead--[a-z0-9-]{1,50}\.web\.app", origin))
+        cross=env.get("ROLESAHEAD_NEWSLETTER_CROSS_ORIGIN_ENABLED") == "true"
+        if cross != firebase:
             return None
         try:
             list_id = int(env.get("BREVO_NEWSLETTER_LIST_ID", "0"))
@@ -75,7 +84,7 @@ class Config:
         if min(list_id, template_id) <= 0 or not all(values):
             return None
         key, site, secret = values
-        return cls(origin, key, list_id, template_id, site, secret)
+        return cls(origin, key, list_id, template_id, site, secret, cross)
 
 
 def parse_signup(data):
@@ -194,12 +203,22 @@ def subscribe(data, config, *, provider=None, verifier=None):
                  "message": "Check your inbox for a confirmation link. You won't receive alerts until you confirm."}
 
 
-def respond(handler, status, payload):
+def cors_origin(handler, config):
+    if config and config.firebase_cross_origin and handler.headers.get("Origin") == config.origin:
+        return config.origin
+    return None
+
+
+def respond(handler, status, payload, config=None):
     output = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     handler.send_response(status)
     handler.send_header("Content-Type", "application/json; charset=utf-8")
     handler.send_header("Cache-Control", "no-store")
     handler.send_header("X-Content-Type-Options", "nosniff")
+    handler.send_header("Vary", "Origin")
+    origin = cors_origin(handler, config)
+    if origin:
+        handler.send_header("Access-Control-Allow-Origin", origin)
     handler.send_header("Content-Length", str(len(output)))
     handler.end_headers()
     handler.wfile.write(output)
@@ -207,30 +226,54 @@ def respond(handler, status, payload):
 
 def handle_get(handler):
     config = Config.from_env()
-    respond(handler, 200, get_status(config))
+    # The old homepage must not offer signup on a backend whose widget and
+    # redirects are bound to the separate Firebase origin.
+    if config and config.firebase_cross_origin and not cors_origin(handler, config):
+        return respond(handler, 200, get_status(None))
+    return respond(handler, 200, get_status(config), config)
+
+
+def handle_options(handler):
+    config = Config.from_env()
+    origin = cors_origin(handler, config)
+    request_headers = {name.strip().lower() for name in
+                       handler.headers.get("Access-Control-Request-Headers", "").split(",") if name.strip()}
+    if not origin or handler.headers.get("Access-Control-Request-Method") != "POST" or request_headers != {"content-type"}:
+        return respond(handler, 403, {"message": "Open the newsletter page to subscribe."})
+    handler.send_response(204)
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("Vary", "Origin, Access-Control-Request-Method, Access-Control-Request-Headers")
+    handler.send_header("Access-Control-Allow-Origin", origin)
+    handler.send_header("Access-Control-Allow-Methods", "POST")
+    handler.send_header("Access-Control-Allow-Headers", "Content-Type")
+    handler.send_header("Content-Length", "0")
+    handler.end_headers()
 
 
 def handle_post(handler):
     config = Config.from_env()
     if not config:
         return respond(handler, 503, get_status(None))
-    # No arbitrary browser origin or cross-site form submission.
-    if handler.headers.get("Origin") != config.origin or handler.headers.get("Sec-Fetch-Site") == "cross-site":
+    # No arbitrary origin, reflected CORS, credentials, or cross-site mail
+    # submission. A configured Firebase host alone may be cross-site; it still
+    # uses the exact origin, JSON, explicit consent and server-side Turnstile.
+    if handler.headers.get("Origin") != config.origin or (
+            handler.headers.get("Sec-Fetch-Site") == "cross-site" and not cors_origin(handler, config)):
         return respond(handler, 403, {"message": "Open the newsletter page to subscribe."})
     if handler.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
-        return respond(handler, 415, {"message": "JSON is required."})
+        return respond(handler, 415, {"message": "JSON is required."}, config)
     try:
         length = int(handler.headers.get("Content-Length", "0"))
     except (ValueError, TypeError):
         length = 0
     if not 0 < length <= MAX_REQUEST:
-        return respond(handler, 400 if length <= 0 else 413, {"message": "Invalid request size."})
+        return respond(handler, 400 if length <= 0 else 413, {"message": "Invalid request size."}, config)
     try:
         payload = json.loads(handler.rfile.read(length))
     except (ValueError, UnicodeError):
-        return respond(handler, 400, {"message": "Invalid request."})
+        return respond(handler, 400, {"message": "Invalid request."}, config)
     status, result = subscribe(payload, config)
-    return respond(handler, status, result)
+    return respond(handler, status, result, config)
 
 
 def safe_job_url(value):

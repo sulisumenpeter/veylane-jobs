@@ -36,12 +36,23 @@ board's refresh policy or job data.
    | Variable | Purpose |
    |---|---|
    | `VEYLANE_NEWSLETTER_ENABLED` | Exactly `true` enables opt-in requests; omit for staged/disabled mode |
-   | `VEYLANE_NEWSLETTER_ORIGIN` | Exact HTTPS origin, e.g. `https://veylane-jobs.vercel.app` |
+   | `VEYLANE_NEWSLETTER_ORIGIN` | Exact owned HTTPS frontend origin, e.g. `https://rolesahead.web.app` only after verified ownership |
+   | `ROLESAHEAD_NEWSLETTER_CROSS_ORIGIN_ENABLED` | Exactly `true` only for the owned Firebase origin/verified preview channel; omit for the existing Vercel same-origin site |
    | `BREVO_NEWSLETTER_API_KEY` | Dedicated server-only credential; never commit or return |
    | `BREVO_NEWSLETTER_LIST_ID` | Positive integer ID of the dedicated list |
    | `BREVO_NEWSLETTER_DOI_TEMPLATE_ID` | Positive integer ID of the active DOI template |
    | `VEYLANE_TURNSTILE_SITEKEY` | Public key of the site-specific anti-abuse widget |
    | `VEYLANE_TURNSTILE_SECRET` | Private server-only widget key |
+
+   A Firebase bridge artifact is optional: `python prepare_firebase.py
+   --backend <verified-public-backend> --newsletter-bridge --out <fresh-output>`.
+   The default build stays disabled. The configured bridge only accepts the
+   exact Firebase origin, JSON/Content-Type-only preflight, consent and
+   verified challenge; no wildcard CORS, credentials, extra third-party origins
+   or new backend. The status endpoint still fails closed if any provider
+   variable is missing. A protected Vercel backend cannot serve the public
+   browser; never disclose a protection token or weaken preview protection.
+   The original same-origin security policy remains intact.
 
    A configured status is not proof the provider has been connected correctly.
    A successful POST returns **202 confirmation_requested**, not confirmed
@@ -87,6 +98,69 @@ requirements for each relevant market before enabling. Never fabricate a
 sender address or use unrelated contacts. This design keeps the job board
 available while activation and provider compliance are pending.
 
+## Staging review queue (no send)
+
+The review-only batch preparer accepts a current aggregate provider report of
+disjoint **exact** category/region segment counts, with the observed time and
+verified remaining daily free-tier quota. No personal email/recipient lists:
+
+```json
+{
+  "observed_at": 0,
+  "remaining_daily_quota": 300,
+  "segments": [
+    {"category": "Workflow Automation", "market": "Africa", "confirmed_count": 5}
+  ]
+}
+```
+
+This is an illustrative schema, not a real provider report. Replace the
+timestamp, counts and quota only with current verified provider evidence.
+The exact category and region preference pair must be exclusive, including
+the "All" choices. For an authorized current report:
+
+```bash
+python prepare_daily_digests.py --feed-file /private/current-job-feed.json \
+  --aggregate-report /private/current-segment-counts.json \
+  --site-origin https://rolesahead.web.app --out /private/review-queue
+```
+
+The queue creates one immutable Lagos-date batch, digest SHA-256 and a
+review-only manifest. It skips zero recipients or no fresh jobs, rejects
+duplicate segments, stale reports and over-budget batches, limits the planned
+recipient count to 200 or verified remaining quota less 50 (whichever is
+smaller), leaves room for confirmations/shared usage, and reuses the same
+day's batch after verifying hashes. It does not create campaigns, call Brevo,
+or write an actual-send receipt. Local output is an offline review mechanism,
+**not** durable production idempotency or a scheduled sender.
+
+## Exact provider activation order
+
+- Use the verified existing Brevo free account (no card, paid plan or new
+  subscription). Confirm available quota and verified sender identity/domain.
+  The official free tier provides 300 sends/day shared with other campaigns
+  and transactional email; the queue's conservative limit is intentionally
+  lower. Do not count the plan quota as a live available balance.
+- Create the distinct RolesAhead list and exact two preference attributes.
+  Verify the actual list and DOI template IDs, template uses
+  `{{ params.DOIurl }}`, sender identity and proper consent/unsubscribe links;
+  never reuse a customer list. Configure the provider profile-update form.
+- Create and verify the exact-site free Turnstile widget, both authorized
+  host and action `newsletter_signup`, with provider/rate protection;
+  credentials go directly to scoped Vercel Secrets, never public files.
+- Set exact origin and cross-origin config (when Firebase), all isolated
+  server settings, and leave enable flag unset until the provider and real
+  pipeline are verified. A single owner-controlled confirmation message and
+  click requires explicit owner permission; verify DOI request receipt,
+  confirmed list membership after click, opt-out and profile update.
+- Confirm scheduling/mutually exclusive segment selection, actual shared
+  quota, durable date+segment dispatch claims and send status receipts. Only
+  then enable marketing delivery under separate explicit owner approval.
+  This repo stages the review queue, not a sending cron or email scheduler.
+- If provider setup is incomplete, keep the signup UI disabled and the
+  current board usable. No evidence of delivery must ever be inferred from
+  configuration flags, generated drafts or mock adapters.
+
 ## Test commands (offline; no provider contact)
 
 ```bash
@@ -101,6 +175,7 @@ an explicitly approved dedicated integration is configured.
 
 ## Provider documentation
 
+- Brevo free limits: https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan
 - Brevo DOI: https://developers.brevo.com/reference/create-doi-contact
 - Brevo profile update: https://help.brevo.com/hc/en-us/articles/360003644360-Update-your-contacts-details-and-preferences-profile-update-form
 - Brevo template placeholders: https://help.brevo.com/hc/en-us/articles/4402386448530--Manual-Personalize-your-messages-with-dynamic-content-Brevo-Template-Language

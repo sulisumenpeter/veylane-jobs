@@ -9,7 +9,7 @@ PRODUCTION_API = 'https://veylane-jobs.vercel.app'
 PUBLIC_ORIGIN = 'https://rolesahead.web.app'
 PREVIEW_RE = r'https://veylane-jobs-[a-z0-9]+-sulisumenpeters-projects\.vercel\.app'
 
-def build(source=Path('public'),out=Path('firebase-dist'),backend=PRODUCTION_API):
+def build(source=Path('public'),out=Path('firebase-dist'),backend=PRODUCTION_API,newsletter_bridge=False):
     if backend != PRODUCTION_API and not re.fullmatch(PREVIEW_RE,backend):
         raise ValueError('Choose the verified Veylane Vercel deployment only.')
     if out.exists():
@@ -28,10 +28,15 @@ def build(source=Path('public'),out=Path('firebase-dist'),backend=PRODUCTION_API
         elif f in ('app.js','match.js','newsletter.js'):
             content=content.replace("view=board',{", "view=board',{credentials:'omit',")
         p.write_text(content)
-    # Newsletter sending is disabled for Spark staging. The Python newsletter
-    # service is not proxyable on Spark, and no provider/CAPTCHA config changes.
+    # Email is disabled by default; a deliberately selected bridge artifact
+    # reaches only the verified backend. It remains disabled unless every
+    # provider setting and the separate exact-origin switch are configured.
     p=out/'newsletter-signup.js'
-    content=p.read_text().replace("fetcher('/api/newsletter',{cache:'no-store'})", "fetcher('/newsletter-status.json',{cache:'no-store'})")
+    content=p.read_text()
+    if newsletter_bridge:
+        content=content.replace("fetcher('/api/newsletter',", "fetcher('"+backend+"/api/newsletter',")
+    else:
+        content=content.replace("fetcher('/api/newsletter',{cache:'no-store',credentials:'omit'})", "fetcher('/newsletter-status.json',{cache:'no-store',credentials:'omit'})")
     p.write_text(content)
     (out/'newsletter-status.json').write_text(json.dumps({'available':False,'message':'Email alerts are not connected yet. Browse today’s jobs below.'}))
     # A staged frontend is deliberately noindex; old indexed pages are untouched.
@@ -41,6 +46,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--backend',default=PRODUCTION_API)
     p.add_argument('--out',type=Path,default=Path('firebase-dist'))
+    p.add_argument('--newsletter-bridge',action='store_true',help='Use the verified backend for newsletter status and opted-in requests; default remains disabled')
     args=p.parse_args()
-    build(out=args.out, backend=args.backend)
+    build(out=args.out, backend=args.backend, newsletter_bridge=args.newsletter_bridge)
     print('Static noindex Firebase Hosting preview generated:', args.out)

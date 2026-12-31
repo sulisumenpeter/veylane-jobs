@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from newsletter_service import handle_get, handle_post, respond
+from newsletter_service import handle_get, handle_post, handle_options
 
 
 class handler(BaseHTTPRequestHandler):
@@ -15,7 +15,7 @@ class handler(BaseHTTPRequestHandler):
         handle_post(self)
 
     def do_OPTIONS(self):
-        respond(self, 405, {"message": "Open the newsletter page to subscribe."})
+        handle_options(self)
 
     def log_message(self, fmt, *args):
         # Never log subscriber email, challenge token or provider response.
