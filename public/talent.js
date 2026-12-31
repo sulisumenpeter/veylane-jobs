@@ -77,8 +77,8 @@ function draft(type,value,consent){
  if(consent!==true)throw Error('Explicit permission is required before opening a review email.')
  const isCandidate=type==='candidate'
  if(!isCandidate&&type!=='recruiter')throw Error('Unknown review type.')
- const subject=isCandidate?'Veylane talent card review request':'Veylane hiring brief review request'
- const body=isCandidate?['Hello Veylane team,','I would like human review of my skills card and a relevant introduction if appropriate. Please contact me before sharing my information with another party.',candidateCard(value),'I consent to the review described here. I understand no introduction or job is guaranteed.']:['Hello Veylane team,','I would like a human review of this genuine vacancy and an introduction to a consenting candidate if appropriate.',recruiterCard(value),'Please verify our company and opening before proceeding. I understand this is a review request, not a published vacancy.']
+ const subject=isCandidate?'RolesAhead talent card review request':'RolesAhead hiring brief review request'
+ const body=isCandidate?['Hello RolesAhead team,','I would like human review of my skills card and a relevant introduction if appropriate. Please contact me before sharing my information with another party.',candidateCard(value),'I consent to the review described here. I understand no introduction or job is guaranteed.']:['Hello RolesAhead team,','I would like a human review of this genuine vacancy and an introduction to a consenting candidate if appropriate.',recruiterCard(value),'Please verify our company and opening before proceeding. I understand this is a review request, not a published vacancy.']
  return 'mailto:'+REVIEW_ADDRESS+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.join('\n\n'))
 }
 function compare(c,r){

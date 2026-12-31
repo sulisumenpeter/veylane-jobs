@@ -1,0 +1,14 @@
+{
+  "hosting": {
+    "public": "firebase-dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      {"source":"/job/:id","destination":"https://veylane-jobs.vercel.app/job/:id","type":302},
+      {"source":"/jobs-sitemap.xml","destination":"https://veylane-jobs.vercel.app/jobs-sitemap.xml","type":302}
+    ],
+    "headers":[
+      {"source":"**","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Content-Type-Options","value":"nosniff"}]},
+      {"source":"/newsletter-status.json","headers":[{"key":"Cache-Control","value":"no-store"}]}
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 """Hourly imports shared between the board, homepage and public feed."""
 import sys
+import os
+import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler
@@ -12,6 +14,19 @@ from job_detail import result
 
 _lock = threading.Lock()
 _state = snapshot()
+
+
+def frontend_origin(env=None):
+    """Optional single, exact Firebase frontend. No wildcard or credentials.
+    Existing Vercel clients stay same-origin; disabled until configured.
+    Preview deployments can use a separately verified, exact channel host.
+    """
+    candidate=(os.environ if env is None else env).get('ROLESAHEAD_WEB_ORIGIN','')
+    if candidate=='https://rolesahead.web.app':
+        return candidate
+    if re.fullmatch(r'https://rolesahead--[a-z0-9-]{1,50}\.web\.app',candidate):
+        return candidate
+    return None
 
 
 class handler(BaseHTTPRequestHandler):
@@ -48,6 +63,13 @@ class handler(BaseHTTPRequestHandler):
         site = view in ('view=cards', 'view=board')
         self.send_response(200)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
+        origin=frontend_origin()
+        if origin:
+            # Constant for a deployment, even if the request has a different
+            # Origin; responses are public and identical, so CDN caches cannot
+            # accidentally reuse wildcard/credentialed or reflected CORS.
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Access-Control-Expose-Headers', 'Date, Age')
         self.send_header('Cache-Control', f'public, max-age={ttl if site else 0}, must-revalidate')
         cdn = f'public, s-maxage={ttl}'
         if site:

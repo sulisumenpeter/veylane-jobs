@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Create a skills-based talent card or prepare a targeted hiring brief for human review through Veylane Jobs.">
-<title>Talent connections | Veylane Jobs</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Create a skills-based talent card or prepare a targeted hiring brief for human review through RolesAhead.">
+<title>Talent connections | RolesAhead</title>
+<link rel="icon" href="/favicon.svg?v=rolesahead" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="talent.css">
-<script defer src="talent.js"></script>
+<script defer src="talent.js?v=rolesahead"></script>
 </head>
 <body class="talent-page">
-<header class="talent-header"><div class="wrap"><a href="/" id="home"><svg width="36" height="34" viewBox="0 0 36 34" fill="currentColor" aria-hidden="true"><path d="M0 30 10 4h8L8 30zm11 0 10-26h8L19 30zm11 0 7-18 5 12-2 6z"/></svg>Veylane Jobs</a>
+<header class="talent-header"><div class="wrap"><a href="/" id="home"><svg width="36" height="34" viewBox="0 0 36 34" fill="currentColor" aria-hidden="true"><path d="M4 4h13c7 0 11 3.6 11 9 0 4.4-2.6 7.7-6.8 9l9.5 8h-9.8l-8.4-7.5H11V30H4V4zm7 6v6.5h5.5c3 0 4.4-1 4.4-3.2S19.5 10 16.5 10H11z"/></svg>RolesAhead</a>
 <nav aria-label="Main navigation"><a href="jobs.html">Find jobs</a><a href="match.html">Job match</a><a href="talent.html" aria-current="page">Talent</a><a href="newsletter.html">Job alerts</a></nav><button id="talent-theme" type="button" aria-label="Change colour theme">Dark mode</button></div></header>
 <section class="talent-hero"><div class="wrap talent-hero-grid">
 <div><div class="talent-badge"><span></span> Human-reviewed connections</div><h1>Connect through<br><span>real skills.</span></h1><p>Give employers a clear picture of what you can do. Find talent by relevant experience, skills and advertised hiring regions, not a pile of generic applications.</p><div class="talent-hero-actions"><a class="primary" href="#candidate">Create my talent card</a><a class="talent-outline" href="#recruiter">Prepare a hiring brief</a></div></div>
-<div class="talent-principles" aria-label="How talent connections work"><strong>From information to conversation</strong><ol><li><span>01</span><div><b>Describe relevant skills</b><p>Include a work sample or portfolio and a role preference.</p></div></li><li><span>02</span><div><b>Choose who can review it</b><p>Your card stays in this page until you copy it or open an email draft.</p></div></li><li><span>03</span><div><b>Make a human connection</b><p>Veylane can review your request. There is no automatic application or guaranteed introduction.</p></div></li></ol></div>
+<div class="talent-principles" aria-label="How talent connections work"><strong>From information to conversation</strong><ol><li><span>01</span><div><b>Describe relevant skills</b><p>Include a work sample or portfolio and a role preference.</p></div></li><li><span>02</span><div><b>Choose who can review it</b><p>Your card stays in this page until you copy it or open an email draft.</p></div></li><li><span>03</span><div><b>Make a human connection</b><p>RolesAhead can review your request. There is no automatic application or guaranteed introduction.</p></div></li></ol></div>
 </div></section>
 <main class="wrap talent-main">
 <section class="talent-toolbar"><div><h2>Start a targeted connection</h2><p>Free to create. Share only what is useful to your next step.</p></div><a href="jobs.html">Browse live jobs ↗</a></section>
@@ -35,13 +35,13 @@
 <div id="candidate-preview" class="talent-preview" hidden>
 <h3>Shareable card preview</h3><pre id="candidate-card"></pre><p>Your card is only visible to you unless you choose to share it.</p>
 <div class="talent-actions"><button type="button" id="copy-card" class="talent-secondary">Copy skills card</button><button type="button" id="clear-card" class="talent-secondary">Clear card</button></div>
-<label class="talent-consent"><input type="checkbox" id="candidate-consent"> I choose to share this information and my sending email only with Veylane for human review and possible relevant introductions. I can ask to withdraw it at any time.</label>
+<label class="talent-consent"><input type="checkbox" id="candidate-consent"> I choose to share this information and my sending email only with RolesAhead for human review and possible relevant introductions. I can ask to withdraw it at any time.</label>
 <button type="button" id="candidate-email" class="primary" disabled>Open review email draft</button>
-<p class="talent-fine">Nothing has been submitted. Your email application opens a draft for you to review and send yourself. Veylane does not publish your card or contact employers automatically.</p>
+<p class="talent-fine">Nothing has been submitted. Your email application opens a draft for you to review and send yourself. RolesAhead does not publish your card or contact employers automatically.</p>
 </div>
 </section>
 <section class="talent-panel" id="recruiter" aria-labelledby="recruiter-title">
-<div class="talent-tag">For employers and recruiters</div><h2 id="recruiter-title">Your hiring brief</h2><p>Share a real vacancy and the skills needed. Veylane can review the brief before introducing a consenting candidate.</p>
+<div class="talent-tag">For employers and recruiters</div><h2 id="recruiter-title">Your hiring brief</h2><p>Share a real vacancy and the skills needed. RolesAhead can review the brief before introducing a consenting candidate.</p>
 <form id="recruiter-form" novalidate>
 <label for="r-company">Company name<input id="r-company" name="company" type="text" required maxlength="100" autocomplete="organization" placeholder="e.g. Acme Studio"></label>
 <label for="r-site">Official company website<input id="r-site" name="website" type="url" required maxlength="200" placeholder="https://company.example" autocomplete="url"></label>
@@ -56,8 +56,8 @@
 </form>
 <div id="recruiter-preview" class="talent-preview" hidden>
 <h3>Private hiring brief</h3><pre id="recruiter-card"></pre>
-<p>The company and vacancy are not verified by this form. Veylane needs to verify them before any introduction.</p>
-<label class="talent-consent"><input id="recruiter-consent" type="checkbox"> I confirm this is a genuine hiring enquiry and consent to sharing this business brief with Veylane for human review. I won't request private candidate data without consent.</label>
+<p>The company and vacancy are not verified by this form. RolesAhead needs to verify them before any introduction.</p>
+<label class="talent-consent"><input id="recruiter-consent" type="checkbox"> I confirm this is a genuine hiring enquiry and consent to sharing this business brief with RolesAhead for human review. I won't request private candidate data without consent.</label>
 <button id="recruiter-email" type="button" class="primary" disabled>Open hiring enquiry draft</button><button type="button" class="talent-secondary talent-clear" id="clear-brief">Clear private brief</button>
 <p class="talent-fine">Review and send the email from your own account. Opening a draft does not submit or publish a vacancy.</p>
 </div>
@@ -69,9 +69,9 @@
 <div class="talent-comparison" id="comparison" aria-live="polite" hidden></div>
 <p class="talent-fine">Region matching is a broad discovery signal only. Country, work authorization, time zone, employer conditions and capability must be verified separately.</p>
 </section>
-<section class="talent-panel talent-pilot"><div class="talent-tag">Employer pilot</div><h2>Hire with Veylane, one genuine role at a time</h2><p>Request a free pilot listing review. Job search and applications stay free for candidates. Once we have validated the audience and demand, optional employer plans may include paid featured listings at $29–$49 and repeat hiring packages at $99/month. These are proposed prices, not active offers or guaranteed placements.</p><a href="#recruiter" class="talent-secondary">Discuss a pilot listing ↗</a></section>
-<section class="talent-privacy" aria-labelledby="privacy-title"><div><h2 id="privacy-title">Your information, your choice.</h2><p>There is no public candidate directory or automatic profile storage. The page does not transmit or save form data. Copying a card or sending a review email is voluntary. The email is then retained by the recipient's normal email service. To withdraw a previous review request, contact Veylane and identify the request from the same sending address.</p></div><a class="talent-secondary" id="withdraw" href="mailto:sulisumenpeter.tech@gmail.com?subject=Withdraw%20my%20Veylane%20talent%20review%20request">Request withdrawal</a></section>
+<section class="talent-panel talent-pilot"><div class="talent-tag">Employer pilot</div><h2>Hire with RolesAhead, one genuine role at a time</h2><p>Request a free pilot listing review. Job search and applications stay free for candidates. Once we have validated the audience and demand, optional employer plans may include paid featured listings at $29–$49 and repeat hiring packages at $99/month. These are proposed prices, not active offers or guaranteed placements.</p><a href="#recruiter" class="talent-secondary">Discuss a pilot listing ↗</a></section>
+<section class="talent-privacy" aria-labelledby="privacy-title"><div><h2 id="privacy-title">Your information, your choice.</h2><p>There is no public candidate directory or automatic profile storage. The page does not transmit or save form data. Copying a card or sending a review email is voluntary. The email is then retained by the recipient's normal email service. To withdraw a previous review request, contact RolesAhead and identify the request from the same sending address.</p></div><a class="talent-secondary" id="withdraw" href="mailto:sulisumenpeter.tech@gmail.com?subject=Withdraw%20my%20RolesAhead%20talent%20review%20request">Request withdrawal</a></section>
 </main>
-<footer class="siteFooter"><div class="wrap footerMain"><div class="footerBrand"><a href="/">Veylane Jobs</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div><div class="footerLinks"><a href="jobs.html">Find jobs</a><a href="match.html">Job match</a><a href="newsletter.html">Job alerts</a><a href="talent.html">Talent connections</a></div></div></footer>
+<footer class="siteFooter"><div class="wrap footerMain"><div class="footerBrand"><a href="/">RolesAhead</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div><div class="footerLinks"><a href="jobs.html">Find jobs</a><a href="match.html">Job match</a><a href="newsletter.html">Job alerts</a><a href="talent.html">Talent connections</a></div></div></footer>
 </body>
 </html>

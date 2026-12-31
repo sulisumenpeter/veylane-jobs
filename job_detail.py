@@ -49,7 +49,7 @@ def job_schema(job):
 
 def page(job, sources, now, production=False):
     if not job or not active(job,sources,now) or not safe_apply(job.get('url','')):
-        return 404, '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Job unavailable | Veylane Jobs</title><link rel="stylesheet" href="/style.css"><body><div class="wrap" style="padding:48px 0"><h1>Listing unavailable</h1><p>This job is no longer in the current feed.</p><a class="primary" href="/jobs.html">Browse current jobs</a></div></body></html>', False
+        return 404, '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Job unavailable | RolesAhead</title><link rel="stylesheet" href="/style.css"><body><div class="wrap" style="padding:48px 0"><h1>Listing unavailable</h1><p>This job is no longer in the current feed.</p><a class="primary" href="/jobs.html">Browse current jobs</a></div></body></html>', False
     canonical=BASE+'/job/'+job_id(job)
     allow=bool(production and indexable(job,sources,now))
     ld=job_schema(job) if allow else None
@@ -61,9 +61,9 @@ def page(job, sources, now, production=False):
     head='<meta name="robots" content="'+('index,follow' if allow else 'noindex,follow')+'">'
     if allow:head+='<link rel="canonical" href="'+canonical+'">'
     details=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} | Veylane Jobs</title>{head}<meta name="description" content="{E(job['title']+' at '+job['company']+' · '+job.get('location',''))}"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css">{markup}
+<title>{title} | RolesAhead</title>{head}<meta name="description" content="{E(job['title']+' at '+job['company']+' · '+job.get('location',''))}"><link rel="icon" href="/favicon.svg?v=rolesahead"><link rel="stylesheet" href="/style.css">{markup}
 <style>.jobPage{{max-width:820px;width:90%;margin:42px auto}}.jobPage h1{{font-size:clamp(28px,5vw,44px);line-height:1.13;margin:20px 0}}.jobPage .paper{{border:1px solid var(--line);background:var(--paper);padding:28px;border-radius:20px;margin:20px 0}}.jobPage p{{line-height:1.7;overflow-wrap:anywhere}}.jobPage .actions2{{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}}.jobPage .desc{{white-space:pre-wrap}}.jobPage .links{{display:flex;flex-wrap:wrap;gap:14px}}.jobPage .links a{{color:var(--brand)}}</style></head><body>
-<section class="jobPage"><a href="/jobs.html" class="link">← All Veylane Jobs</a><h1>{title}</h1>
+<section class="jobPage"><a href="/jobs.html" class="link">← All jobs</a><h1>{title}</h1>
 <p>{E(job.get('location'))} · {E(job.get('kind'))} · {E(job.get('mode'))}</p><p>Posted {E(iso(job['posted'])[:10])} · {E(job.get('pay') or 'Salary not published')}</p>
 <div class="actions2"><a class="primary" href="{E(job['url'])}" target="_blank" rel="noopener noreferrer">View original & apply ↗</a><a class="link" href="/match.html">Compare your skills</a></div>
 <div class="paper"><h2>Source evidence</h2><p><strong>{E(job.get('trustTier'))}</strong> · {E(job.get('source'))}</p><p>{E(job.get('sourceStatus'))}. Last successful feed check: {E(iso(check) if check else 'Unavailable')}.</p>

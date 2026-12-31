@@ -1,4 +1,4 @@
-# Veylane daily job alerts
+# RolesAhead daily job alerts
 
 Status: staged feature, email delivery intentionally disabled until a dedicated
 mailing provider and anti-abuse configuration are set up and tested. The
@@ -9,13 +9,13 @@ board's refresh policy or job data.
 
 ## Before enabling subscriber collection
 
-1. In an approved Brevo account, create a **dedicated** Veylane daily-alert list
+1. In an approved Brevo account, create a **dedicated** RolesAhead daily-alert list
    (not a customer or cold-outreach list). Create the text contact attributes
    `VJ_JOB_CATEGORY` and `VJ_REGION`; allowed categories and regions are in
    `newsletter_service.py`.
 2. Create a double-opt-in transactional template using Brevo's confirmation link
    placeholder and appropriate sender/verified domain. Explain that the person
-   has requested Veylane alerts, require their explicit confirmation, and
+   has requested RolesAhead alerts, require their explicit confirmation, and
    include the appropriate privacy/sender information. Test a single
    owner-controlled address only after explicit approval. Contacts must not be
    imported, auto-confirmed, or moved into this list without their consent.

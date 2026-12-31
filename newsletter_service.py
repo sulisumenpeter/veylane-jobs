@@ -310,11 +310,11 @@ def digest_html(feed, base_url, *, now=None, category="All categories", market="
     jobs = "<ul>" + "".join(rows) + "</ul>" if rows else "<p>No fresh listings matched this selection today.</p>"
     return (
         '<!doctype html><html lang="en"><body style="font:16px Arial,sans-serif;color:#0b2525">'
-        '<h1>Veylane daily jobs</h1><p>' + _esc(category) + ' · ' + _esc(market) + '</p>'
+        '<h1>RolesAhead daily jobs</h1><p>' + _esc(category) + ' · ' + _esc(market) + '</p>'
         '<p>New listings from the past 24 hours. Location tags describe advertised hiring regions, not guaranteed eligibility. '
         'Confirm current availability and work authorization directly with the employer. Never pay to apply.</p>'
         + jobs + f'<p><a href="{_esc(board_url)}">Explore all matching jobs</a></p>'
-        '<p>You opted in to Veylane daily job alerts. '
+        '<p>You opted in to RolesAhead daily job alerts. '
         '<a href="{{ update_profile }}">Manage preferences</a> · <a href="{{ unsubscribe }}">Unsubscribe</a></p>'
         '</body></html>'
     )
