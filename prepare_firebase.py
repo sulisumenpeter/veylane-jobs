@@ -9,7 +9,15 @@ PRODUCTION_API = 'https://veylane-jobs.vercel.app'
 PUBLIC_ORIGIN = 'https://rolesahead.web.app'
 PREVIEW_RE = r'https://veylane-jobs-[a-z0-9]+-sulisumenpeters-projects\.vercel\.app'
 
-def build(source=Path('public'),out=Path('firebase-dist'),backend=PRODUCTION_API,newsletter_bridge=False):
+def build(source=Path('public'),out=Path('firebase-dist'),backend=PRODUCTION_API,newsletter_bridge=False,mailjet_review=False):
+    if mailjet_review and newsletter_bridge:
+        raise ValueError('Select either the Brevo bridge or the Mailjet review, not both.')
+    if mailjet_review:
+        target = out.resolve()
+        if (not target.name.startswith('firebase-dist-mailjet-review')
+                or target.is_relative_to(source.resolve())
+                or target.is_relative_to(Path('firebase-dist').resolve())):
+            raise ValueError('Mailjet is private review only; choose a separate firebase-dist-mailjet-review* directory outside the source and default artifact.')
     if backend != PRODUCTION_API and not re.fullmatch(PREVIEW_RE,backend):
         raise ValueError('Choose the verified Veylane Vercel deployment only.')
     if out.exists():
@@ -38,6 +46,9 @@ def build(source=Path('public'),out=Path('firebase-dist'),backend=PRODUCTION_API
     else:
         content=content.replace("fetcher('/api/newsletter',{cache:'no-store',credentials:'omit'})", "fetcher('/newsletter-status.json',{cache:'no-store',credentials:'omit'})")
     p.write_text(content)
+    if mailjet_review:
+        from mailjet_review import apply_mailjet_review
+        apply_mailjet_review(out)
     (out/'newsletter-status.json').write_text(json.dumps({'available':False,'message':'Email alerts are not connected yet. Browse today’s jobs below.'}))
     # A staged frontend is deliberately noindex; old indexed pages are untouched.
     (out/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
@@ -47,6 +58,9 @@ if __name__=='__main__':
     p.add_argument('--backend',default=PRODUCTION_API)
     p.add_argument('--out',type=Path,default=Path('firebase-dist'))
     p.add_argument('--newsletter-bridge',action='store_true',help='Use the verified backend for newsletter status and opted-in requests; default remains disabled')
+    p.add_argument('--mailjet-review',action='store_true',help='Build a separate private hosted-form review; no email activation or deployment')
     args=p.parse_args()
-    build(out=args.out, backend=args.backend, newsletter_bridge=args.newsletter_bridge)
+    if args.mailjet_review and (args.newsletter_bridge or not args.out.resolve().name.startswith('firebase-dist-mailjet-review')):
+        p.error('--mailjet-review requires a separate --out named firebase-dist-mailjet-review* and cannot be combined with --newsletter-bridge')
+    build(out=args.out, backend=args.backend, newsletter_bridge=args.newsletter_bridge, mailjet_review=args.mailjet_review)
     print('Static noindex Firebase Hosting preview generated:', args.out)

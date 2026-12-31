@@ -180,3 +180,70 @@ an explicitly approved dedicated integration is configured.
 - Brevo profile update: https://help.brevo.com/hc/en-us/articles/360003644360-Update-your-contacts-details-and-preferences-profile-update-form
 - Brevo template placeholders: https://help.brevo.com/hc/en-us/articles/4402386448530--Manual-Personalize-your-messages-with-dynamic-content-Brevo-Template-Language
 - Cloudflare Turnstile server validation: https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
+
+## Mailjet hosted-form review (31 December 2026)
+
+Mailjet is a **separate, private review** of the alternative provider, not a
+replacement for the Brevo API or an enabled site feature. The actual Mailjet
+form was configured with 14 category choices and 7 region choices (including
+the two "All" options), explicit consent, a Cloudflare challenge and provider
+double opt-in. The provider's confirmation-to-list flow still needs a real
+owner-controlled test and an authenticated sender. A native test reached Gmail
+Spam and failed DMARC when sent from the free Gmail address. No public
+subscribers, scheduled campaigns or deliveries are enabled by this build.
+
+Generate a separate, ignored review artifact from the repository root:
+
+```bash
+python prepare_firebase.py --mailjet-review --out firebase-dist-mailjet-review
+```
+
+This opt-in flag is off by default, cannot be combined with the Brevo bridge,
+and refuses the site's source directory or default Firebase artifact. The
+existing Firebase deployment configuration still selects `firebase-dist`,
+not the private review directory. Do not deploy or publicly distribute the
+review. Noindex alone is not authentication.
+
+The homepage's existing bottom alert section and the newsletter page contain a
+user-initiated link to the exact configured Mailjet hosted form. The link opens
+in a new tab with no referrer, no pre-filled email, no embedded third-party
+JavaScript, no API credentials, no contact imports and no special CSP or CORS
+exceptions. Form submission, CAPTCHA, consent and confirmation remain with
+Mailjet. The newsletter's original preview category/region controls still
+filter actual, recent feed data; they are not automatically transmitted to
+Mailjet. The regular site and the default-disabled Brevo flow are unchanged.
+
+**Release gates:** verify the sender's authentication and actual inbox delivery;
+verify one owner-authorized signup, genuine confirmation email, confirmed
+membership only after confirmation, preference storage, unsubscribe and
+suppression handling; verify the exact free-plan campaign functionality,
+limits, durable idempotency and actual sending receipts. Mailjet's free plan
+does not provide audience segmentation; captured preference properties are
+not proof that personalized delivery is available. Do not work around paid
+segmentation with transactional sends or contact imports. Leave personalized
+daily alerts disabled unless a supported, verified no-cost route is approved.
+No public activation or production change without explicit approval.
+
+Tests (no provider calls):
+
+```bash
+python -m unittest discover -v
+node --test test_*.js
+```
+
+The generated private newsletter script is executed against the checked-in
+actual feed snapshot as of its refresh time, including selected category and
+region, no-results, stale-feed and unavailable states. This is historical
+fixture verification, not live job eligibility or delivery. An optional local
+browser verification uses a network-isolated Playwright context, intercepting
+the exact provider link without contacting or submitting to Mailjet:
+
+```bash
+python prepare_firebase.py --out firebase-dist-mailjet-off
+CHROMIUM=/path/to/installed/chromium node verify_mailjet_review_browser.js \
+  firebase-dist-mailjet-review firebase-dist-mailjet-off
+```
+
+The installed browser wrapper in the current environment points to a missing
+Chromium executable, so the local browser check is not yet verified. Do not
+call it passed based on the static and DOM checks.
