@@ -1,4 +1,4 @@
-"""Render a review-only email campaign from public Veylane job-feed data.
+"""Render a review-only email campaign from public RolesAhead job-feed data.
 
 No provider API calls, contacts, campaign creation, mail or scheduling.
 """
@@ -12,7 +12,7 @@ from newsletter_service import CATEGORIES, MARKETS, digest_html, digest_jobs, va
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--site-origin", required=True, help="HTTPS origin of the Veylane board")
+    parser.add_argument("--site-origin", required=True, help="HTTPS origin of the RolesAhead board")
     parser.add_argument("--feed-file", type=Path, help="Use a downloaded public board feed instead of fetching it")
     parser.add_argument("--category", choices=CATEGORIES, default=CATEGORIES[0])
     parser.add_argument("--market", choices=MARKETS, default=MARKETS[0])

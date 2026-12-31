@@ -1,6 +1,6 @@
-# Veylane Jobs
+# RolesAhead
 
-Veylane Jobs covers AI, business workflow automation, virtual and executive assistance, and social media management, and Customer Success Engineering. Search accepts VA, EA and SMM. AI Annotation, AI Training & Evaluation, AI Voice Training and Data Entry are remote-only categories. They require an explicit remote signal from selected hiring sources, reject conflicting on-site or fee language and retain location limits. A remote listing does not guarantee employment or worldwide eligibility. Pavago and Jobgether supply worldwide assistant and social media postings alongside African tech openings.
+RolesAhead covers AI, business workflow automation, virtual and executive assistance, and social media management, and Customer Success Engineering. Search accepts VA, EA and SMM. AI Annotation, AI Training & Evaluation, AI Voice Training and Data Entry are remote-only categories. They require an explicit remote signal from selected hiring sources, reject conflicting on-site or fee language and retain location limits. A remote listing does not guarantee employment or worldwide eligibility. Pavago and Jobgether supply worldwide assistant and social media postings alongside African tech openings.
 
 Run `python3 server.py` with Python 3.11+ and open http://localhost:3000. No dependencies or keys are required. Set PORT to change the port. The server checks for a refresh on startup and imports hourly while running. Open pages check for updates every minute and when brought back into view. The preview pauses when the workspace sleeps. Run `python3 server.py --sync` for a manual import.
 
@@ -25,9 +25,13 @@ To enable automatic imports for approved API access, configure these private ser
 ## Talent discovery layer (staging)
 The original feed, search, job categories, region filters, saved jobs and sponsorship views remain unchanged in behavior. Additional routes:
 - `/match.html`: private, browser-based skills and advertised-location comparison using live job descriptions. On-device AI features are optional and only available on supporting devices. Results are guidance, not an employer's hiring decision.
-- `/talent.html`: consenting skills-card and employer vacancy-brief preparation. Explicit user-controlled email drafts go to Veylane for human review; no public candidate directory, automatic applications, enrollment, charges, or fabricated introductions.
+- `/talent.html`: consenting skills-card and employer vacancy-brief preparation. Explicit user-controlled email drafts go to RolesAhead for human review; no public candidate directory, automatic applications, enrollment, charges, or fabricated introductions.
 - `/newsletter.html`: live fresh-jobs preview, preference controls and consent-first email subscription via isolated configured Brevo DOI and Turnstile. Email delivery is disabled until dedicated settings are provisioned and verified. Review-only digest generator never automatically sends a campaign.
 - `/job/<jobId>`: stable server-rendered role page linked from the source evidence panel; a closed or missing ID returns 404. First-party ATS pages with current source evidence may be included in `/jobs-sitemap.xml`, while protected staging and unverifiable pages remain noindex. JobPosting markup is conditional on complete employer content and explicit supported location evidence; no claim of Google indexing.
 - Source evidence distinguishes registered employer ATS boards from aggregators and community posts, records the last successful feed refresh, flags possible application-fee and credential solicitations, and links to the original source. It is not a guarantee of authenticity, vacancy availability, country eligibility or absence of fraud. Existing expiry and stale-cache rules remain.
 
 Run `python -m unittest discover -v` and each `node test_*.js`. No secrets committed. Before a production release, explicitly configure only isolated newsletter provider values, test double opt-in and unsubscribes with authorized test addresses, verify daily campaign routing, then enable delivery only after owner approval. Employer pricing shown is a proposed pilot, not checkout or a current payment requirement.
+
+## RolesAhead rebrand and URL transition
+
+RolesAhead is the public brand. Keep the existing Veylane repository/project IDs, storage and newsletter environment identifiers, and deployed URLs for compatibility. The current canonical origin remains `https://veylane-jobs.vercel.app` until an approved replacement host is verified, including dynamic job-detail and sitemap routing. Do not replace canonical URLs, change the newsletter origin, or redirect the existing URL before the new host is functioning. No new hosting or domain purchase is required for this branding preview.

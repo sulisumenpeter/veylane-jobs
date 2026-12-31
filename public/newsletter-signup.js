@@ -36,7 +36,7 @@
       pending=true;update();state('Requesting a confirmation link…');
       try{
         const response=await fetcher('/api/newsletter',{
-          method:'POST',headers:{'Content-Type':'application/json'},
+          method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({email:email.value,category:category.value,market:market.value,
             consent:consent.checked,website:form.elements.website.value,challenge:token}),cache:'no-store'
         });
@@ -54,7 +54,7 @@
     });
     async function load(){
       try{
-        const response=await fetcher('/api/newsletter',{cache:'no-store'});
+        const response=await fetcher('/api/newsletter',{cache:'no-store',credentials:'omit'});
         if(!response.ok)throw Error('Status unavailable');
         const result=await response.json();
         if(result.available===true&&typeof result.sitekey==='string'&&result.sitekey){

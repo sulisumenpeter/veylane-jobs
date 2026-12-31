@@ -174,30 +174,13 @@ details label{line-height:1.35}
 #nav .sessionLink{height:auto;font-weight:530;font-size:inherit}
 .sessionOptions{display:flex;gap:10px;flex-wrap:wrap;flex-shrink:0}
 .sessionOptions a{font-size:14px;font-weight:620;padding:14px 20px;border-radius:32px}
-.sessionCta .sessionEmail{background:transparent;border:1px solid #9acbc6;color:white}
 .sessionDialog .sessionOptions{margin:22px 0}
 .sessionDialog .sessionOptions a{background:var(--tint);color:var(--brand)}
-.sessionDialog .sessionOptions .whatsapp,.sessionDialog .sessionOptions a:only-child{background:var(--deep);color:var(--lime)}
+.sessionDialog .sessionOptions a:only-child{background:var(--deep);color:var(--lime)}
 .sessionDialog .sessionOptions a:hover{box-shadow:0 0 0 2px var(--brand)}
 .sessionDialog p a{display:inline;color:var(--brand)}
 @media(max-width:400px){.sessionOptions a{font-size:13px;padding:12px 14px}}
 
-.floatingWhatsApp{
- position:fixed;z-index:3;
- right:calc(20px + env(safe-area-inset-right,0px));
- bottom:calc(20px + env(safe-area-inset-bottom,0px));
- width:56px;height:56px;border-radius:50%;
- background:#10864d;color:#fff;border:2px solid white;
- box-shadow:0 4px 16px #002b2838;
-}
-.floatingWhatsApp:hover{background:#07663b;color:white}
-.floatingWhatsApp:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
-@media(max-width:1320px){
- .floatingWhatsApp{width:48px;height:48px;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
- .floatingWhatsApp svg{width:26px;height:26px}
- .siteFooter{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
- html{scroll-padding-bottom:76px}
-}
 #africaOptions label{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--brand);font-weight:600;cursor:pointer}
 #africaOptions input{width:18px;height:18px;accent-color:var(--brand);flex:none}
 .socialSearch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:17px;font-size:13px}

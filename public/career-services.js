@@ -1,4 +1,4 @@
-import {career} from './career-config.js'
+import {career} from './career-config.js?v=rolesahead-email'
 
 const root = document.getElementById('career-services')
 const find = selector => root.querySelector(selector)
@@ -31,9 +31,8 @@ function contacts(title, resource = false) {
     : 'I’m interested in ' + title + '. Please share pricing, availability and what’s included.'
   const body = encodeURIComponent('Hello Peter,\n\n' + request + '\n\nMy goal: ' +
     (resource ? '' : '\nPreferred dates and times: \nTime zone: ') + '\nName: ')
-  const subject = encodeURIComponent('Veylane Jobs — ' + title)
+  const subject = encodeURIComponent('RolesAhead — ' + title)
   group.append(
-    link('WhatsApp', 'https://wa.me/' + career.whatsapp + '?text=' + body, title, true),
     link('Email', 'mailto:' + career.email + '?subject=' + subject + '&body=' + body, title)
   )
   return group
