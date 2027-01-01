@@ -6,8 +6,9 @@ from prepare_firebase import build, PRODUCTION_API
 from api.jobs import frontend_origin
 
 class FirebasePreviewTests(unittest.TestCase):
-    def test_cors_disabled_and_exact_host_only(self):
-        self.assertIsNone(frontend_origin({}))
+    def test_cors_exact_host_only(self):
+        # Unset env defaults to the owner-approved exact live origin.
+        self.assertEqual(frontend_origin({}),'https://rolesahead.web.app')
         for origin in ('*','https://evil.com','https://rolesahead.web.app.evil.com',
                        'https://rolesahead.web.app/','http://rolesahead.web.app','https://other.web.app'):
             self.assertIsNone(frontend_origin({'ROLESAHEAD_WEB_ORIGIN':origin}))
