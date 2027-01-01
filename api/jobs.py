@@ -25,7 +25,7 @@ def frontend_origin(env=None):
     # RolesAhead origin so the Firebase site can read the public feed even
     # when ROLESAHEAD_WEB_ORIGIN is unset on the deployment. An explicitly
     # configured value still must match exactly or CORS stays disabled.
-    candidate=(os.environ if env is None else env).get('ROLESAHEAD_WEB_ORIGIN','https://rolesahead.web.app')
+    candidate=(os.environ if env is None else env).get('ROLESAHEAD_WEB_ORIGIN') or 'https://rolesahead.web.app'
     if candidate=='https://rolesahead.web.app':
         return candidate
     if re.fullmatch(r'https://rolesahead--[a-z0-9-]{1,50}\.web\.app',candidate):
