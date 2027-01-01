@@ -18,10 +18,14 @@ _state = snapshot()
 
 def frontend_origin(env=None):
     """Optional single, exact Firebase frontend. No wildcard or credentials.
-    Existing Vercel clients stay same-origin; disabled until configured.
+    Existing Vercel clients stay same-origin; defaults to the owner-approved live RolesAhead origin.
     Preview deployments can use a separately verified, exact channel host.
     """
-    candidate=(os.environ if env is None else env).get('ROLESAHEAD_WEB_ORIGIN','')
+    # Owner-approved live frontend (2027-01-01): default to the exact
+    # RolesAhead origin so the Firebase site can read the public feed even
+    # when ROLESAHEAD_WEB_ORIGIN is unset on the deployment. An explicitly
+    # configured value still must match exactly or CORS stays disabled.
+    candidate=(os.environ if env is None else env).get('ROLESAHEAD_WEB_ORIGIN','https://rolesahead.web.app')
     if candidate=='https://rolesahead.web.app':
         return candidate
     if re.fullmatch(r'https://rolesahead--[a-z0-9-]{1,50}\.web\.app',candidate):
