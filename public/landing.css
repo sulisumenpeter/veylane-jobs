@@ -39,7 +39,7 @@ h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.048em;font-weight:650}
 .pillLink{color:white;background:var(--deep)}
 .pillLink:hover{background:#00776e}
 .tiles,#featured,#guides{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-top:34px}
-.tiles a,.feature a,#guides button{padding:24px 17px;flex-direction:column;align-items:flex-start;background:var(--bg);border-radius:14px;border:1px solid var(--line);text-align:left}
+.tiles a,.feature a,#guides a{padding:24px 17px;flex-direction:column;align-items:flex-start;background:var(--bg);border-radius:14px;border:1px solid var(--line);text-align:left}
 .tiles a{justify-content:flex-start}
 .tiles i{display:grid;background:var(--paper);place-items:center;border-radius:10px;color:var(--brand);margin-bottom:15px}
 .tiles svg{width:25px;height:25px}
@@ -47,7 +47,7 @@ h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.048em;font-weight:650}
 .tiles span{color:var(--muted);font-size:13px;font-weight:460}
 .tiles a:nth-child(2),.tiles a:hover{background:var(--lime);color:#082f2b}
 .tiles a:nth-child(2) span,.tiles a:hover span{color:#305727}
-.tiles a:hover,#guides button:hover,.feature a:hover{transform:translateY(-3px)}
+.tiles a:hover,#guides a:hover,.feature a:hover{transform:translateY(-3px)}
 .soft{background:var(--bg)}
 .feature{grid-template-columns:.92fr 1fr;gap:9%}
 .feature img{width:100%;border-radius:45% 5% 45% 5%;aspect-ratio:1.3;object-fit:cover}
@@ -59,7 +59,7 @@ h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.048em;font-weight:650}
 #featured .tags{margin-top:auto}
 #featured .meta{margin:0}
 #featured .book{position:absolute;right:18px;top:20px}
-#guides button{padding:0;background:var(--paper);overflow:hidden;justify-content:flex-start}
+#guides a{padding:0;background:var(--paper);overflow:hidden;justify-content:flex-start}
 #guides img{width:100%;aspect-ratio:2;object-fit:cover}
 #guides strong{font-size:19px;padding:14px 21px 24px;font-weight:600;letter-spacing:-.5px}
 @media(max-width:1020px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.intro form button{padding:14px}.intro form input{font-size:13px}.intro form button svg{display:none}.popular{gap:10px}.total{padding:12px 16px}.intro p{font-size:15px}.intro h1{font-size:4.75vw}}
