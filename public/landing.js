@@ -23,7 +23,7 @@ const guides=[
  ['code','Build an AI portfolio reviewers can test','Pick a narrow task like routing support requests. Publish a small, anonymized test set and a simple baseline.\n\nMake it easy to rerun your evaluation. Pin the model version and dependencies, list the commands, and report the cost per request alongside accuracy.\n\nInclude two failed cases. Explain which errors need human review and how the product handles uncertainty.'],
  ['offer','What to ask about visa sponsorship','Start with the employer’s wording. A general sponsorship policy can still depend on the country, role, salary and visa type.\n\nAsk the recruiter whether the specific opening supports applicants currently living in your country. Confirm which office will employ you and whether you need work authorization before the start date.\n\nBefore making relocation plans, request the timeline and covered costs in writing. Check the destination country’s official immigration guidance.']
 ]
-$('#guides').innerHTML=guides.map(([photo,title])=>'<button><img loading="lazy" alt="" src="'+photo+'.jpg"><strong>'+title+icon('arrow-up-right')+'</strong></button>').join('')
+if(!$('#guides').children.length)$('#guides').innerHTML=guides.map(([photo,title])=>'<button><img loading="lazy" alt="" src="'+photo+'.jpg"><strong>'+title+icon('arrow-up-right')+'</strong></button>').join('')
 all('#guides button').forEach((b,i)=>b.onclick=()=>modal('<h2>'+guides[i][1]+'</h2><p>'+guides[i][2]+'</p>'))
 function display(jobs){
  $('#total').textContent=jobs.length.toLocaleString()
