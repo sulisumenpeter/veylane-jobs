@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build an AI portfolio reviewers can test | RolesAhead Career Guides</title>
+<meta name="description" content="Build a small testable AI portfolio project with anonymised data, a baseline, reproducible evaluation, uncertainty handling and honest results.">
+<link rel="icon" href="/favicon.ico?v=rolesahead"><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=rolesahead-email"><link rel="stylesheet" href="landing.css?v=2"><link rel="stylesheet" href="career-guides.css">
+</head><body class="careerGuide">
+<script defer src="header.js?v=rolesahead-email"></script>
+<main class="wrap guide-main">
+<nav class="guide-breadcrumb"><a href="/">RolesAhead</a> <span>/</span> <a href="/#guides">Career guides</a></nav>
+<article class="guide-article">
+<div class="guide-titleblock"><p class="guide-kicker">Career guides</p><h1>Build an AI portfolio reviewers can test</h1>
+<p class="guide-dek">Build a small testable AI portfolio project with anonymised data, a baseline, reproducible evaluation, uncertainty handling and honest results.</p>
+<p class="guide-byline">By <a href="https://sulisumen.com.ng">Sulisumen Peter</a></p></div>
+<img class="guide-hero" src="code.jpg" alt="">
+<div class="guide-reading"><nav class="guide-contents"><h2>In this guide</h2><ol><li>Choose a narrow, useful task</li><li>Create a small labelled test set and simple baseline</li><li>Make the experiment reproducible</li><li>Report both successes and failed cases</li><li>Put this into practice</li></ol></nav>
+<p class="guide-lead">The quickest way to convince someone that you understand AI is to let them test what you have built. I do not need a portfolio with ten dashboards that all look impressive and do nothing when I click. I would rather see a small system that solves a clear problem, has a reproducible evaluation and shows what happens when it gets things wrong.</p>
+<section class="guide-section"><h2>Choose a narrow, useful task</h2>
+<p>Start with a business outcome. Consider a support request router that assigns incoming messages to billing, technical support or account help, and identifies requests that need human review. Keep the scope limited. It should classify and create a recommendation, not approve refunds or modify real customer accounts.</p>
+<p>Define an input and output schema, expected labels, actions that are not permitted, and what a safe fallback looks like. Collect or create sample requests that are synthetic or properly authorised and anonymised. Never publish real customer records or sensitive personal data.</p></section>
+<section class="guide-section"><h2>Create a small labelled test set and simple baseline</h2>
+<p>Make a dataset with examples from each category, ambiguous wording, missing information, and conflicting requests. Label the expected outcome before you tune your system. Keep a held-out evaluation set separate from development examples to reduce the risk of measuring memorisation rather than performance.</p>
+<div class="table-wrap"><table><caption>Example labels for fictional support requests</caption><tr><th>Request</th><th>Expected route</th></tr>
+<tr><td>I was charged twice for the same order.</td><td>Billing</td></tr>
+<tr><td>The dashboard will not load after I sign in.</td><td>Technical support</td></tr>
+<tr><td>I cannot update the email on my account.</td><td>Account help</td></tr>
+<tr><td>It is broken and I need my money back.</td><td>Human review</td></tr></table></div>
+<p>Compare your AI system against a rule-based baseline or other simple solution. Measure accuracy only after the labels are fixed, and consider a per-category metric or confusion matrix if your examples are imbalanced. Include abstentions and the consequences of misrouting.</p></section>
+<section class="guide-section"><h2>Make the experiment reproducible</h2>
+<p>Write a README with the project purpose, how to install dependencies, how to run the baseline and evaluation, and how to interpret the results. Pin the versions of the packages and the model or provider configuration used for the test where supported. If a service changes, state that results can vary. Provide an environment variable template with names only, never working credentials.</p>
+<details class="guide-example"><summary>Expand a suggested project structure</summary><div><pre>support-router/
+  README.md
+  data/synthetic-test.jsonl
+  src/baseline.py
+  src/router.py
+  tests/test_router.py
+  evaluate.py
+  requirements.txt
+  .env.example</pre></div></details>
+<p>The names are illustrative. A reviewer should be able to follow your actual README and rerun the test on the provided data. Include a local fixture or baseline so the demo still gives meaningful results when a hosted AI service is unavailable.</p></section>
+<section class="guide-section"><h2>Report both successes and failed cases</h2>
+<p>Include the actual evaluation date, dataset size, model details, accuracy, error types, latency and estimated or measured cost per request. Record the method used for cost estimation and the provider's applicable pricing when tested. Never report a cost as measured if you only estimated it.</p>
+<p>As an illustration, imagine a 40-item evaluation where the baseline classifies 28 correctly and the AI system classifies 34 correctly. That is 70% and 85%, respectively, on this small hypothetical sample. It says nothing by itself about production reliability. Show the actual confusion matrix and describe the limitations of your real experiment.</p>
+<p>Include at least two failure cases. Explain how the system responds to uncertain inputs and malicious or irrelevant instructions in a message: it may abstain, remain inside a narrow set of permitted outputs or route to a human. Do not ask the AI to execute actions merely because the source text tells it to.</p></section>
+<section class="guide-section guide-practice"><h2>Put this into practice</h2><h3>Your testable portfolio challenge</h3>
+<ol><li>Create a clearly scoped support routing task and at least 20 synthetic examples.</li><li>Label a held-out test set and build a simple baseline.</li><li>Build your AI version with structured outputs and a safe review path.</li><li>Run both methods, report the real metrics, then inspect two failures.</li><li>Share a runnable repo and a short demonstration showing the tests.</li></ol>
+<h3>Quality check</h3><ul><li>Dataset and results contain no private information.</li><li>Versions, commands and evaluation criteria are documented.</li><li>Failures, costs and risks are not hidden behind polished visuals.</li><li>A reviewer can reproduce the stated result or see the limitations clearly.</li></ul></section>
+<p class="guide-conclusion">Build things people can inspect. You do not need an expensive stack or a huge application to prove your understanding. You need a real problem, a working system, evidence and the humility to show its limitations.</p>
+<div class="guide-author"><img class="guide-author-photo" src="https://rolesahead.web.app/sulisumen-peter.jpg" alt="Portrait of Sulisumen Peter">
+<div><p class="guide-kicker">About the author</p><h2>Sulisumen Peter</h2>
+<p>Founder of <strong>Lisumen Innovative Hub</strong>, technology consultant and intelligent systems and automation practitioner, with over 10 years of experience in IT. I build practical technology solutions and help people develop useful, job-ready digital skills.</p>
+<p><a href="https://sulisumen.com.ng">Explore my portfolio</a></p>
+<p><a class="guide-cta" href="jobs.html">Explore related jobs</a></p></div></div>
+</div></article>
+<section class="guide-related"><h2>More career guides</h2><ul><li><a href="career-virtual-assistant-work-sample.html">Build a virtual assistant work sample</a></li><li><a href="career-executive-calendar-management.html">Show how you manage an executive’s calendar</a></li><li><a href="career-social-media-campaign.html">Present a social media campaign</a></li><li><a href="career-workflow-business-value.html">How to show the value of a workflow</a></li><li><a href="career-visa-sponsorship-questions.html">What to ask about visa sponsorship</a></li></ul>
+<a class="guide-back" href="/#guides">Back to career guides</a></section>
+</main>
+<footer class="siteFooter"><div class="wrap footerMain"><div class="footerBrand"><a href="/">RolesAhead</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div>
+<div class="footerLinks"><a href="jobs.html">Find jobs</a><a href="match.html">Find your fit</a><a href="newsletter.html">Job alerts</a><a href="talent.html">Talent</a></div></div></footer>
+<dialog><button aria-label="Close" id="close"><i data-i="x"></i></button><section id="detail"></section></dialog>
+<script defer src="icons.js"></script><script defer src="career-guide.js"></script>
+</body></html>

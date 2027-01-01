@@ -1,6 +1,7 @@
 // Keep the last snapshot through brief outages, but never extend a known deadline.
 function watchFeed(update,unavailable){
  const url='/api/jobs?view=cards'
+ const fallbacks=['https://veylane-jobs.vercel.app/api/jobs?view=cards','jobs.json']
  let snapshot,busy=false,offset=0,lastVersion
  const nowSeconds=()=>Math.floor((Date.now()+offset)/1000)
  function accept(feed){
@@ -35,9 +36,15 @@ function watchFeed(update,unavailable){
   if(busy||(snapshot&&nowSeconds()-snapshot.updated<3600))return
   busy=true
   try{
-   const res=await fetch(url,{signal:AbortSignal.timeout(180000)})
-   if(!res.ok)throw Error('Feed HTTP '+res.status)
-   const raw=await res.text()
+   let res,raw,lastErr
+   for(const candidate of [url,...fallbacks]){
+    try{
+     res=await fetch(candidate,{signal:AbortSignal.timeout(180000)})
+     if(!res.ok)throw Error('Feed HTTP '+res.status)
+     raw=await res.text(); break
+    }catch(e){lastErr=e; res=null}
+   }
+   if(!res)throw lastErr||Error('Feed unavailable')
    const next=JSON.parse(raw)
    // CDN Date can refer to the original response, not the time of this visit.
    const clock=Date.parse(res.headers.get('Date'))+Number(res.headers.get('Age')||0)*1000

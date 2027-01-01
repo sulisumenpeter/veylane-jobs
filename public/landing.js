@@ -30,7 +30,7 @@ function display(jobs){
   const key=name.toLowerCase()
   return '<a class="'+key+'" href="jobs.html?source='+name+'">'+(['openai','n8n','perplexity'].includes(key)?'<img src="logos/'+key+'.svg" alt="">':'')+(name==='Perplexity'?'perplexity':name)+'</a>'
  }).join('')
- $('.tiles').innerHTML=Object.entries(fields).map(([k,i])=>'<a href="jobs.html?category='+encodeURIComponent(k)+'"><i>'+icon(i)+'</i><b>'+k+'</b><span>'+jobs.filter(j=>j.category===k).length+' open jobs</span></a>').join('')
+ const tiles=$('.tiles'); if(tiles)tiles.innerHTML=Object.entries(fields).map(([k,i])=>'<a href="jobs.html?category='+encodeURIComponent(k)+'"><i>'+icon(i)+'</i><b>'+k+'</b><span>'+jobs.filter(j=>j.category===k).length+' open jobs</span></a>').join('')
  const selections=[],seen=new Set()
  const newest=[...jobs].sort((a,b)=>b.posted-a.posted)
  for(const role of Object.keys(fields)){
@@ -56,7 +56,7 @@ watchFeed(data=>{
  if(!data.jobs.length)$('#featured').innerHTML='<p>No current jobs. Checking automatically for new openings.</p>'
 },err=>{
  console.error(err)
- $('.tiles').innerHTML='<a href="jobs.html">Browse all jobs</a>'
+ const tiles=$('.tiles'); if(tiles)tiles.innerHTML='<a href="jobs.html">Browse all jobs</a>'
  $('.brands').hidden=$('.total').hidden=true
  $('#featured').innerHTML='<p>Job feed unavailable. Retrying automatically.</p>'
 })

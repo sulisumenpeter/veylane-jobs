@@ -1,0 +1,55 @@
+.careerGuide .guide-main{display:block;padding:38px 0 68px}
+.careerGuide .guide-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;height:auto;margin:0 0 22px;gap:10px;font-size:13px}
+.careerGuide .guide-breadcrumb a{color:var(--brand);display:inline;text-decoration:underline;text-underline-offset:3px}
+.careerGuide .guide-article{cursor:auto;display:block;border:1px solid var(--line);border-radius:20px;padding:0;overflow:hidden;box-shadow:none}
+.careerGuide .guide-article:hover{border-color:var(--line);box-shadow:none}
+.careerGuide .guide-titleblock{max-width:870px;padding:42px 56px 25px;margin:auto}
+.careerGuide .guide-kicker{font-weight:720;text-transform:uppercase;font-size:12px;letter-spacing:1.1px;color:var(--brand);margin:0 0 12px}
+.careerGuide h1{font-size:clamp(32px,4.6vw,54px);font-weight:750;letter-spacing:-.05em;color:var(--ink);line-height:1.13;overflow-wrap:anywhere}
+.careerGuide .guide-dek{font-size:19px;line-height:1.6;margin:18px 0 14px}
+.careerGuide .guide-byline{font-weight:650;color:var(--ink);margin:0;font-size:14px}
+.careerGuide .guide-byline a{display:inline;color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.careerGuide .guide-hero{display:block;width:100%;height:clamp(180px,32vw,345px);object-fit:cover}
+.careerGuide .guide-reading{max-width:860px;margin:auto;padding:30px 56px 52px;line-height:1.75;font-size:17px;color:var(--ink)}
+.careerGuide .guide-reading p{color:var(--ink);line-height:1.75;margin:0 0 18px}
+.careerGuide .guide-lead{font-size:19px;line-height:1.7}
+.careerGuide .guide-section{scroll-margin-top:24px;margin:36px 0}
+.careerGuide .guide-section h2,.careerGuide .guide-contents h2,.careerGuide .guide-author h2,.careerGuide .guide-related h2{display:block;font-size:clamp(23px,3vw,30px);letter-spacing:-.035em;line-height:1.25;margin:0 0 16px;color:var(--ink)}
+.careerGuide .guide-reading h3{font-size:19px;margin:25px 0 10px;line-height:1.4;letter-spacing:-.02em;color:var(--ink)}
+.careerGuide .guide-reading :is(ol,ul){padding-left:24px;margin:0 0 20px}
+.careerGuide .guide-reading li{margin:9px 0;padding-left:3px}
+.careerGuide .guide-reading a:not(.guide-cta){display:inline;color:var(--brand);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.careerGuide .guide-reading strong{display:inline;font-weight:700}
+.careerGuide .guide-contents{height:auto;display:block;margin:32px 0;background:var(--tint);border-radius:14px;padding:23px 26px;color:var(--ink)}
+.careerGuide .guide-contents h2{font-size:21px;margin-bottom:12px}
+.careerGuide .guide-contents ol{margin-bottom:0;padding-left:19px}
+.careerGuide .table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;margin:25px 0}
+.careerGuide table{border-collapse:collapse;width:100%;table-layout:fixed;color:var(--ink);font-size:15px;line-height:1.55}
+.careerGuide caption{text-align:left;font-weight:600;padding:14px 16px;background:var(--tint);color:var(--ink)}
+.careerGuide td,.careerGuide th{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.careerGuide th{background:var(--bg);font-size:13px}
+.careerGuide tr:last-child td{border-bottom:0}
+.careerGuide details.guide-example{background:var(--bg);border:1px solid var(--line);border-radius:12px;margin:24px 0;padding:0}
+.careerGuide details.guide-example summary{display:list-item;color:var(--brand);padding:15px 18px;font-size:16px}
+.careerGuide details.guide-example>div{padding:0 18px 10px}
+.careerGuide pre{padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:auto;max-width:100%;font-size:14px}
+.careerGuide .guide-practice{background:var(--bg);border:1px solid var(--line);border-radius:15px;padding:23px 25px}
+.careerGuide .note{font-size:14px!important;color:var(--muted)!important}
+.careerGuide .guide-conclusion{font-weight:600}
+.careerGuide .guide-author{display:flex;gap:18px;background:var(--tint);border-radius:16px;padding:24px;margin:34px 0}
+.careerGuide .guide-author .guide-kicker{color:var(--brand)}
+.careerGuide .guide-author h2{font-size:25px}
+.careerGuide .guide-author p{font-size:15px;line-height:1.65;margin-bottom:12px}
+.careerGuide .guide-author-photo{display:block;width:88px;height:88px;object-fit:cover;border-radius:50%;flex:none;border:2px solid var(--paper)}
+.careerGuide .guide-author a{display:inline-flex!important;font-size:15px;font-weight:650;align-items:center}
+.careerGuide .guide-author a svg{display:inline-block}
+.careerGuide .guide-cta{display:inline-flex;color:#fff;background:#006c63;border-radius:10px;padding:13px 17px;font-size:15px;gap:9px;min-height:44px}
+.careerGuide .guide-cta:hover{background:#004f49;color:#fff}
+.careerGuide .guide-related{padding:36px 0 5px;max-width:860px;margin:auto}
+.careerGuide .guide-related ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;gap:10px;margin:18px 0;padding:0}
+.careerGuide .guide-related li a{height:100%;justify-content:space-between;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:13px 15px;text-align:left;min-width:0;overflow-wrap:anywhere}
+.careerGuide .guide-related li a:hover{border-color:var(--brand);color:var(--brand)}
+.careerGuide .guide-back{display:inline-flex;color:var(--brand);text-decoration:underline;padding:12px 0}
+.careerGuide .skip-guide{position:absolute;left:10px;top:-100px;z-index:10;background:var(--paper);padding:12px 20px;color:var(--ink)}
+.careerGuide .skip-guide:focus{top:8px}
+@media(max-width:640px){.careerGuide .guide-main{width:94%;padding:24px 0 42px}.careerGuide .guide-titleblock{padding:26px 19px 19px}.careerGuide .guide-reading{padding:21px 19px 30px;font-size:16px}.careerGuide .guide-lead{font-size:17px}.careerGuide .guide-dek{font-size:17px}.careerGuide .guide-section{margin:28px 0}.careerGuide .guide-related ul{grid-template-columns:1fr}.careerGuide .guide-author{padding:17px;gap:12px}.careerGuide .guide-author-photo{width:64px;height:64px}.careerGuide .guide-practice,.careerGuide .guide-contents{padding:18px 16px}.careerGuide td,.careerGuide th{padding:9px 7px;font-size:12px}.careerGuide .guide-breadcrumb{margin-left:6px}.careerGuide .guide-kicker{font-size:11px;letter-spacing:.7px}}

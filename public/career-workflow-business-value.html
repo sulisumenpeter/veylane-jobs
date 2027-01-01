@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to show the value of a workflow | RolesAhead Career Guides</title>
+<meta name="description" content="Build an automation case study that shows a working workflow, error paths, data protection, measured time savings and business value.">
+<link rel="icon" href="/favicon.ico?v=rolesahead"><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=rolesahead-email"><link rel="stylesheet" href="landing.css?v=2"><link rel="stylesheet" href="career-guides.css">
+</head><body class="careerGuide">
+<script defer src="header.js?v=rolesahead-email"></script>
+<main class="wrap guide-main">
+<nav class="guide-breadcrumb"><a href="/">RolesAhead</a> <span>/</span> <a href="/#guides">Career guides</a></nav>
+<article class="guide-article">
+<div class="guide-titleblock"><p class="guide-kicker">Career guides</p><h1>How to show the value of a workflow</h1>
+<p class="guide-dek">Build an automation case study that shows a working workflow, error paths, data protection, measured time savings and business value.</p>
+<p class="guide-byline">By <a href="https://sulisumen.com.ng">Sulisumen Peter</a></p></div>
+<img class="guide-hero" src="desk.jpg" alt="">
+<div class="guide-reading"><nav class="guide-contents"><h2>In this guide</h2><ol><li>Map the problem before building the automation</li><li>Build something narrow enough to test</li><li>Measure before and after using the same task</li><li>Hand over the build as a working portfolio case</li><li>Put this into practice</li></ol></nav>
+<p class="guide-lead">If you tell a business that you know n8n, Make or Zapier, you have told them which tools you use. You have not yet explained what those tools can do for the business. I care about the process first. Where is the manual effort? Where are the errors? What happens when information is missing? The value of a workflow is in the outcome it helps produce.</p>
+<section class="guide-section"><h2>Map the problem before building the automation</h2>
+<p>Take one repeatable activity. For this example, imagine a small service business receives invoice submissions through a form, checks required fields and records approved entries in a spreadsheet. Staff keep copying values by hand and occasionally enter the same invoice twice.</p>
+<p>Draw the current process with its trigger, inputs, transformation, approvals, output and responsible owner. Decide which tasks can be automated reliably and which decisions should remain with a person. An automation that prepares records for approval is not permission to make financial payments.</p></section>
+<section class="guide-section"><h2>Build something narrow enough to test</h2>
+<p>Use synthetic invoice records: an invoice ID, amount, currency, due date and status. Parse the input, validate the fields, check whether the identifier already exists, then write the record or create a human-review task. Save the run outcome in a small log. Use whichever orchestration tool you can run legitimately, or build the same workflow in code.</p>
+<div class="table-wrap"><table><caption>Illustrative acceptance cases</caption><tr><th>Input</th><th>Expected result</th></tr>
+<tr><td>Valid invoice INV-001</td><td>One record created, pending approval</td></tr>
+<tr><td>Missing amount</td><td>Validation failure; review required</td></tr>
+<tr><td>INV-001 submitted again</td><td>Duplicate detected; no new record</td></tr>
+<tr><td>Temporary destination error</td><td>Bounded retry or human escalation; no duplicate</td></tr></table></div>
+<p>Demonstrate all four cases, not only the successful one. In your handoff, explain how you limit retries, protect credentials, and handle sensitive information. When a workflow fails, the operator should know the reason and the next action.</p></section>
+<section class="guide-section"><h2>Measure before and after using the same task</h2>
+<p>Run a controlled sample of the manual process, then repeat it using your workflow. Use the same acceptance criteria. Measure the active time a person spends checking and recording data and include review time for exceptions. Check that the outputs are correct. Do not confuse a fast but incorrect workflow with an improvement.</p>
+<details class="guide-example"><summary>Expand a sample business value calculation</summary><div>
+<p>Imagine an illustrative batch of 20 invoices. Manual handling takes 6 minutes per invoice, or 120 minutes. Automated handling including review takes 2 minutes per invoice, or 40 minutes. The difference is 80 minutes for this batch, approximately 67% less active handling time.</p>
+<p>If the business genuinely handles similar batches each week, you can estimate a possible effect over time. Account for maintenance, setup cost, exceptions and provider charges. A one-off test cannot establish long-term savings or a reduction in staffing cost.</p>
+<p>These are hypothetical figures for learning, not a verified client outcome. Replace them with your actual measured data.</p></div></details></section>
+<section class="guide-section"><h2>Hand over the build as a working portfolio case</h2>
+<p>Include a diagram, a short description of the business problem, your runnable workflow or source code, sample inputs, expected outputs, the test results and the measurement method. Provide setup instructions that contain no API keys, passwords or personal data. Show the human approval boundary and what the operator does when something fails.</p>
+<p>Give the reviewer a two-minute walkthrough: trigger a valid case, show the duplicate protection, intentionally submit a bad record and open the exception queue. Finish by explaining what you would need before deploying this into a real business.</p></section>
+<section class="guide-section guide-practice"><h2>Put this into practice</h2><h3>Your practical workflow challenge</h3>
+<ol><li>Choose a repeated task and diagram the manual steps.</li><li>Prepare ten fictional records, including missing fields and duplicates.</li><li>Build the workflow with validation, an audit trail and a review path.</li><li>Run every test and record the result.</li><li>Time the manual and assisted process with the same records and explain the measurement.</li></ol>
+<h3>Quality check</h3><ul><li>Successful outputs are verified and exceptions stay visible.</li><li>Repeated events cannot create duplicate records.</li><li>Human approvals, credentials and access boundaries are documented.</li><li>Any claimed savings are supported by the sample and assumptions.</li></ul></section>
+<p class="guide-conclusion">Don't lead with a long list of automation tools. Lead with the problem you solved, the evidence that your workflow works and the reason the business should care.</p>
+<div class="guide-author"><img class="guide-author-photo" src="https://rolesahead.web.app/sulisumen-peter.jpg" alt="Portrait of Sulisumen Peter">
+<div><p class="guide-kicker">About the author</p><h2>Sulisumen Peter</h2>
+<p>Founder of <strong>Lisumen Innovative Hub</strong>, technology consultant and intelligent systems and automation practitioner, with over 10 years of experience in IT. I build practical technology solutions and help people develop useful, job-ready digital skills.</p>
+<p><a href="https://sulisumen.com.ng">Explore my portfolio</a></p>
+<p><a class="guide-cta" href="jobs.html">Explore related jobs</a></p></div></div>
+</div></article>
+<section class="guide-related"><h2>More career guides</h2><ul><li><a href="career-virtual-assistant-work-sample.html">Build a virtual assistant work sample</a></li><li><a href="career-executive-calendar-management.html">Show how you manage an executive’s calendar</a></li><li><a href="career-social-media-campaign.html">Present a social media campaign</a></li><li><a href="career-testable-ai-portfolio.html">Build an AI portfolio reviewers can test</a></li><li><a href="career-visa-sponsorship-questions.html">What to ask about visa sponsorship</a></li></ul>
+<a class="guide-back" href="/#guides">Back to career guides</a></section>
+</main>
+<footer class="siteFooter"><div class="wrap footerMain"><div class="footerBrand"><a href="/">RolesAhead</a><span>Powered by <b>Lisumen Innovative Hub</b></span></div>
+<div class="footerLinks"><a href="jobs.html">Find jobs</a><a href="match.html">Find your fit</a><a href="newsletter.html">Job alerts</a><a href="talent.html">Talent</a></div></div></footer>
+<dialog><button aria-label="Close" id="close"><i data-i="x"></i></button><section id="detail"></section></dialog>
+<script defer src="icons.js"></script><script defer src="career-guide.js"></script>
+</body></html>
