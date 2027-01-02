@@ -1,67 +1,84 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tiffany Amber Spa — Ikoyi, Lagos | Concept Preview</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0}body{font-family:Inter,sans-serif;background:#0e1a16;color:#f5efe4}
-.concept{background:#c9a35c;color:#171207;text-align:center;padding:10px;font-size:13px;font-weight:600;letter-spacing:.04em}
-nav{position:absolute;top:44px;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw}
-.logo{font-family:"Cormorant Garamond",serif;font-size:30px;letter-spacing:.08em}.logo b{color:#e8c47c;font-weight:600}
-nav a{color:#fff;text-decoration:none;margin-left:26px;font-size:14px}
-.btn{display:inline-block;background:#c9a35c;color:#171207!important;padding:14px 28px;border-radius:999px;font-weight:600;text-decoration:none}
-.hero{min-height:96vh;position:relative;display:flex;align-items:center;overflow:hidden}
-.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62)}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,22,17,.88),rgba(10,22,17,.25) 60%,transparent),linear-gradient(0deg,#0e1a16,transparent 35%)}
-.hero-in{position:relative;z-index:2;padding:130px 5vw 90px;max-width:900px}
-.eyebrow{letter-spacing:.32em;text-transform:uppercase;color:#e8c47c;font-size:12px;margin-bottom:22px}
-h1{font-family:"Cormorant Garamond",serif;font-size:clamp(58px,9vw,118px);line-height:.92;font-weight:500}
-h1 em{color:#e8c47c}
-.sub{margin:26px 0 34px;font-size:19px;line-height:1.65;max-width:560px;color:#eee5d3}
-.ghost{border:1px solid #ffffff88;color:#fff;padding:13px 26px;border-radius:999px;text-decoration:none;margin-left:12px}
-.meta{margin-top:46px;display:flex;gap:38px;flex-wrap:wrap;font-size:14px;color:#e8ddc8}.meta b{display:block;font-family:"Cormorant Garamond",serif;font-size:30px;color:#fff}
-section{padding:90px 5vw}.kicker{letter-spacing:.3em;text-transform:uppercase;color:#c9a35c;font-size:12px}
-h2{font-family:"Cormorant Garamond",serif;font-size:clamp(40px,5vw,64px);font-weight:500;margin:14px 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:36px}
-.card{background:#16241e;border:1px solid #ffffff14;border-radius:22px;overflow:hidden}
-.card img{width:100%;height:210px;object-fit:cover}.card div{padding:24px}
-.card h3{font-family:"Cormorant Garamond",serif;font-size:28px;margin-bottom:8px}
-.price{color:#e8c47c;font-weight:600;margin-top:14px}
-.split{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}
-.split img{width:100%;height:560px;object-fit:cover;border-radius:160px 160px 24px 24px}
-p.lead{line-height:1.8;color:#ddd2bd;font-size:17px}
-.visit{background:#f3ead9;color:#1c241f;border-radius:32px;margin:0 3vw 80px;padding:60px 5vw;display:grid;grid-template-columns:1fr 1fr;gap:40px}
-.visit h2{color:#14342a}.visit p{line-height:1.9}
-footer{padding:34px 5vw;color:#a99f8a;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-@media(max-width:760px){nav a:not(.btn){display:none}.split,.visit{grid-template-columns:1fr}.ghost{display:inline-block;margin:12px 0 0}}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;background:#b7a695;color:#171717}
+a{text-decoration:none;color:inherit}.concept{position:fixed;left:14px;bottom:14px;z-index:50;background:#171717;color:#f3ead9;font-size:11px;letter-spacing:.06em;padding:8px 14px;border-radius:999px}
+.frame{max-width:1560px;margin:28px auto;background:#f4efe8;padding:26px 28px 34px;box-shadow:0 20px 60px #0003}
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:34px}
+.logo{background:#fff;border-radius:999px;padding:13px 24px;font-weight:800;letter-spacing:.14em;color:#b98d4f;font-size:19px;white-space:nowrap}.logo span{color:#171717}
+.menu{background:#fff;border-radius:999px;padding:7px;display:flex;gap:6px}.menu a{padding:11px 30px;border-radius:999px;font-size:15px;color:#333}.menu a.on{background:#c7a266;color:#fff}
+.book{background:#c7a266;color:#fff;padding:16px 34px;border-radius:999px;font-size:15px;white-space:nowrap;display:inline-block}
+.hero{display:grid;grid-template-columns:330px 1fr 330px;gap:26px}
+h1{font-size:52px;line-height:1.08;letter-spacing:-.03em;font-weight:700;margin:54px 0 22px}
+.sub{color:#555;line-height:1.55;font-size:16px;max-width:290px}
+.ctas{display:flex;gap:12px;margin:30px 0 54px}.ctas a{padding:15px 26px;border-radius:999px;font-size:15px}
+.gold{background:#c7a266;color:#fff}.white{background:#fff}
+.smallcard{position:relative;border-radius:20px;overflow:hidden;height:430px}
+.smallcard img,.mainimg>img{width:100%;height:100%;object-fit:cover;display:block}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:500}
+.pill i{width:9px;height:9px;border-radius:50%;background:#c7a266;display:block}
+.smallcard .pill{position:absolute;top:18px;right:16px}
+.glass{position:absolute;left:18px;bottom:18px;background:#ffffff2b;backdrop-filter:blur(10px);border:1px solid #ffffff55;border-radius:14px;padding:16px 18px;color:#fff;max-width:280px}
+.glass b{font-size:20px;display:block;margin-bottom:6px}.glass p{font-size:12.5px;line-height:1.55}
+.mainimg{position:relative;min-height:820px}.mainimg>img{position:absolute;inset:0;border-radius:24px}
+.dots{position:absolute;top:20px;left:22px;display:flex;gap:8px;z-index:3}.dots i{width:11px;height:11px;border-radius:50%;background:#fff9}.dots i:last-child{background:#fff}
+.tag{position:absolute;z-index:3}.tag.personal{top:22px;right:22px;background:#ffffff33;backdrop-filter:blur(8px);border:1px solid #ffffff66;color:#fff;border-radius:999px;padding:11px 22px;font-size:13px}
+.tag.expert{top:118px;right:-6px;background:#2b241ccc;color:#fff}
+.mainimg .glass{left:22px;bottom:86px;max-width:300px;padding:22px}.mainimg .glass b{font-size:27px}.mainimg .glass p{font-size:13.5px}
+.bottompills{position:absolute;left:22px;bottom:22px;display:flex;gap:12px;z-index:3}
+.right{position:relative}.right>.pill{margin:22px 0 18px 54px}
+.stepped{background:#f4efe8;margin-left:-118px;padding:26px 0 10px 34px;border-radius:24px 0 0 24px;position:relative;z-index:4}
+.stepped h2{font-size:64px;letter-spacing:-.035em;line-height:1.28;font-weight:750}
+.stepped .row{display:flex;align-items:center;gap:20px;margin-left:-58px}
+.arrow{width:64px;height:64px;border-radius:50%;background:#c7a266;color:#fff;display:grid;place-items:center;font-size:28px;flex:none}
+.massageicon{color:#c7a266;font-size:80px;margin:18px 0 0 170px}
+.rightbottom{position:absolute;bottom:6px;left:8px;right:0}.leaves{color:#c7a266;font-size:36px;letter-spacing:16px;margin-bottom:18px}
+.rightbottom p{color:#444;line-height:1.6;font-size:15px;max-width:300px}
+section{padding:84px 8px 10px}.kicker{letter-spacing:.28em;text-transform:uppercase;color:#b98d4f;font-size:12px;font-weight:700}
+section h3{font-size:46px;letter-spacing:-.03em;margin:14px 0 10px}.lead{color:#555;line-height:1.7;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:36px}
+.card{background:#fff;border-radius:20px;overflow:hidden}.card img{width:100%;height:190px;object-fit:cover;display:block}
+.card div{padding:22px}.card h4{font-size:20px;margin-bottom:8px}.card p{color:#666;font-size:14px;line-height:1.6}
+.price{color:#b98d4f;font-weight:800;margin-top:16px}
+.visit{margin-top:40px;background:#e9dfd0;border-radius:26px;padding:54px;display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.visit p{line-height:1.9;color:#444}footer{padding:34px 8px 4px;color:#777;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:1150px){.hero{grid-template-columns:280px 1fr}.right{display:none}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.frame{margin:0;padding:18px}.menu{display:none}.hero{grid-template-columns:1fr}h1{margin-top:10px;font-size:44px}.mainimg{min-height:560px}.grid,.visit{grid-template-columns:1fr}}
 </style></head><body>
-<div class="concept">PRIVATE CONCEPT PREVIEW — prepared for review, not the official Tiffany Amber Spa website</div>
-<nav><div class="logo">TIFFANY <b>AMBER</b> SPA</div><div><a href="#treatments">Treatments</a><a href="#visit">Visit</a><a class="btn" href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">Book now</a></div></nav>
+<div class="concept">PRIVATE CONCEPT PREVIEW — NOT THE OFFICIAL SITE</div>
+<div class="frame">
+<nav><div class="logo">TIFFANY <span>AMBER</span></div>
+<div class="menu"><a class="on" href="#">Home</a><a href="#treatments">Services</a><a href="#about">About</a><a href="#visit">Contact</a></div>
+<a class="book" href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">Book Appointment</a></nav>
 <header class="hero">
-<img class="bg" src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=2000&auto=format&fit=crop" alt="Spa treatment">
-<div class="hero-in">
-<div class="eyebrow">15 Gerrard Road · Ikoyi · Lagos</div>
-<h1>Lagos<br>slows down<br><em>here.</em></h1>
-<p class="sub">A paradise within a paradise — steam, skilled hands and unhurried ritual, hidden in the Tiffany Amber Gardens, minutes from the city's noise.</p>
-<a class="btn" href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">Reserve your escape</a><a class="ghost" href="#treatments">Explore treatments</a>
-<div class="meta"><span><b>4.9★</b>on Fresha</span><span><b>51</b>services listed</span><span><b>Ikoyi</b>Tiffany Amber Gardens</span></div>
-</div></header>
-
-<section id="treatments"><div class="kicker">Signature treatments</div><h2>Choose how you<br>come back to yourself</h2>
+<div><h1>Luxury Care For Body &amp; Mind</h1>
+<p class="sub">Refined salon and spa experience in Ikoyi, where professional care meets comfort, calm, and thoughtful design.</p>
+<div class="ctas"><a class="gold" href="#treatments">View Pricing</a><a class="white" href="#about">Our Experts</a></div>
+<div class="smallcard"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=1000&auto=format&fit=crop" alt="Spa massage">
+<span class="pill"><i></i>Total Relaxation</span>
+<div class="glass"><b>Body &amp; Mind</b><p>Luxury spa experience designed for total relaxation in Ikoyi, Lagos.</p></div></div></div>
+<div class="mainimg"><img src="https://images.unsplash.com/photo-1600334129128-685c5582fd35?q=80&w=1600&auto=format&fit=crop" alt="Spa therapist treating a client">
+<div class="dots"><i></i><i></i></div><span class="tag personal">Personalized Beauty</span>
+<span class="tag expert pill"><i></i>Expert Care</span>
+<div class="glass"><b>Beauty Wellness</b><p>Personalized beauty wellness services in a calming space. Expert care combining beauty, wellness and relaxation perfectly.</p></div>
+<div class="bottompills"><span class="pill"><i></i>Spa Experience</span><span class="pill"><i></i>Total Relaxation</span></div></div>
+<div class="right"><span class="pill"><i></i>Luxury Salon</span>
+<div class="stepped"><h2>Wellness</h2><div class="row"><span class="arrow">↗</span><h2>Refresh</h2></div><h2>Relax</h2></div>
+<div class="massageicon">❧</div>
+<div class="rightbottom"><div class="leaves">❧ ✦</div>
+<p>Step into a world of relaxation with tailored beauty and wellness services designed to refresh your body and uplift your mood.</p></div></div>
+</header>
+<section id="treatments"><div class="kicker">Signature Treatments</div><h3>51 treatments, one calm address.</h3>
+<p class="lead">Rated 4.9 on Fresha at 15 Gerrard Road, Ikoyi. Book in minutes, arrive, and let Lagos slow down.</p>
 <div class="grid">
-<article class="card"><img src="https://images.unsplash.com/photo-1600334129128-685c5582fd35?q=80&w=1200&auto=format&fit=crop" alt="Massage"><div><h3>Deep Tissue Massage</h3><p>Slow, firm pressure for shoulders that have carried the week.</p><p class="price">₦74,500 · listed on Fresha</p></div></article>
-<article class="card"><img src="https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=1200&auto=format&fit=crop" alt="Spa stones"><div><h3>Swedish Massage</h3><p>Long, calming strokes to quiet the nervous system.</p><p class="price">₦66,500 · listed on Fresha</p></div></article>
-<article class="card"><img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?q=80&w=1200&auto=format&fit=crop" alt="Facial"><div><h3>Lymphatic Massage</h3><p>Gentle drainage work, one unhurried hour.</p><p class="price">₦85,000 · 1 hour</p></div></article>
-<article class="card"><img src="https://images.unsplash.com/photo-1519415943484-9fa1873496d4?q=80&w=1200&auto=format&fit=crop" alt="Pedicure"><div><h3>Classic Pedicure</h3><p>Polished, precise, ready for the weekend.</p><p class="price">₦25,000 · listed on Fresha</p></div></article>
+<div class="card"><img src="https://images.unsplash.com/photo-1600334129128-685c5582fd35?q=80&w=900&auto=format&fit=crop"><div><h4>Deep Tissue Massage</h4><p>Firm, focused pressure for tired muscles and deep release.</p><div class="price">₦74,500</div></div></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=900&auto=format&fit=crop"><div><h4>Swedish Massage</h4><p>Gentle, flowing strokes to unwind body and mind.</p><div class="price">₦66,500</div></div></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?q=80&w=900&auto=format&fit=crop"><div><h4>Lymphatic Drainage</h4><p>Light, rhythmic technique, one full hour of reset.</p><div class="price">₦85,000 / 1 hr</div></div></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1519014816548-bf5fe059798b?q=80&w=900&auto=format&fit=crop"><div><h4>Classic Pedicure</h4><p>Clean, polished, ready for the week ahead.</p><div class="price">₦25,000</div></div></div>
 </div></section>
-
-<section class="split"><img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1400&auto=format&fit=crop" alt="Spa ritual">
-<div><div class="kicker">The garden ritual</div><h2>Step away,<br>without leaving Lagos</h2>
-<p class="lead">Begin in the steam room. Give the afternoon to a full-body massage, then finish with a manicure or pedicure while refreshments arrive. Come on a quiet weekday, or bring a friend on Saturday — the pace here is set by you, not the city.</p>
-<p style="margin-top:28px"><a class="btn" href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">See all 51 services</a></p></div></section>
-
-<div class="visit" id="visit"><div><div class="kicker">Visit</div><h2>Find the quiet<br>side of Ikoyi</h2></div>
-<div><p><b>Tiffany Amber Spa</b><br>15 Gerrard Road, Ikoyi, Lagos<br><br>
-<b>Hours (Fresha)</b><br>Tue–Sat 10:00am–7:00pm<br>Sun 12:00pm–6:00pm · Mon closed<br><br>
-<b>Book</b> · +234 908 783 6356<br><b>Instagram</b> · @tiffanyamberspa</p>
-<p style="margin-top:24px"><a class="btn" href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">Book an appointment</a></p></div></div>
-<footer><span>Concept preview by Lisumen Innovative Hub — for owner review only.</span><span>Prices/hours from public Fresha listing; confirm before launch.</span></footer>
-</body></html>
+<section id="about"><div class="visit" id="visit"><div><div class="kicker">Visit Us</div><h3>15 Gerrard Road, Ikoyi</h3>
+<p>Tue–Sat 10am–7pm<br>Sunday 12pm–6pm<br>Monday closed</p></div>
+<div><p>Call +234 908 783 6356<br>Instagram @tiffanyamberspa<br><br><a class="book" href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">Book Appointment</a></p></div></div></section>
+<footer><span>Tiffany Amber Spa — Ikoyi, Lagos</span><span>Concept preview prepared for review. Photos to be replaced with owner's own.</span></footer>
+</div></body></html>
