@@ -43,14 +43,62 @@ section h3{font-size:46px;letter-spacing:-.03em;margin:14px 0 10px}.lead{color:#
 .price{color:#b98d4f;font-weight:800;margin-top:16px}
 .visit{margin-top:40px;background:#e9dfd0;border-radius:26px;padding:54px;display:grid;grid-template-columns:1fr 1fr;gap:44px}
 .visit p{line-height:1.9;color:#444}footer{padding:34px 8px 4px;color:#777;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.mhero,.mbar,.mwords{display:none}
 @media(max-width:1150px){.hero{grid-template-columns:280px 1fr}.right{display:none}.grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:760px){.frame{margin:0;padding:18px}.menu{display:none}.hero{grid-template-columns:1fr}h1{margin-top:10px;font-size:44px}.mainimg{min-height:560px}.grid,.visit{grid-template-columns:1fr}}
+@media(max-width:760px){
+ html,body{overflow-x:hidden}body{background:#f4efe8}
+ .frame{margin:0;padding:12px 12px 96px;box-shadow:none;max-width:100%}
+ nav{margin:0 0 12px;gap:10px}.menu{display:none}
+ .logo{padding:11px 16px;font-size:13px;letter-spacing:.1em}
+ nav .book{padding:12px 18px;font-size:13px;font-weight:600}
+ .hero{display:none}
+ .mhero{display:block;position:relative;border-radius:28px;overflow:hidden;min-height:calc(100svh - 96px);background:#2b241c;color:#fff}
+ .mhero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center}
+ .mhero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#17110b66 0%,transparent 34%,transparent 42%,#17110bd9 82%,#17110bf2 100%)}
+ .mhero-in{position:relative;z-index:2;min-height:inherit;display:flex;flex-direction:column;padding:20px}
+ .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .mglass{display:inline-flex;align-items:center;gap:8px;background:#ffffff2e;backdrop-filter:blur(10px);border:1px solid #ffffff55;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:600;white-space:nowrap}
+ .mglass i{width:8px;height:8px;border-radius:50%;background:#e4c07f;display:block}
+ .mstars{color:#e4c07f;letter-spacing:2px;font-size:12px}
+ .mspacer{flex:1}
+ .mkicker{letter-spacing:.3em;text-transform:uppercase;font-size:11px;font-weight:700;color:#e4c07f;margin-bottom:14px}
+ .mhero h1{font-size:clamp(44px,13.5vw,58px);line-height:.98;letter-spacing:-.035em;margin:0 0 16px;font-weight:750}
+ .mhero h1 em{font-style:normal;color:#e4c07f}
+ .msub{font-size:15px;line-height:1.6;color:#f4efe8e6;max-width:330px;margin-bottom:22px}
+ .mctas{display:flex;gap:10px}.mctas a{flex:1;text-align:center;padding:16px 10px;border-radius:999px;font-size:14px;font-weight:700}
+ .mctas .gold{background:#c7a266;color:#fff}.mctas .ghost{background:#ffffff26;backdrop-filter:blur(10px);border:1px solid #ffffff66;color:#fff}
+ .mstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:#ffffff33;border:1px solid #ffffff33;border-radius:18px;overflow:hidden;margin-top:18px;backdrop-filter:blur(10px)}
+ .mstats div{background:#17110b66;padding:14px 8px;text-align:center}
+ .mstats b{display:block;font-size:19px}.mstats span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#f4efe8b3}
+ .mwords{display:flex;justify-content:space-between;align-items:center;padding:20px 6px 2px;font-size:clamp(24px,7vw,32px);font-weight:750;letter-spacing:-.03em}
+ .mwords .arrow{width:44px;height:44px;font-size:20px}
+ section{padding:56px 4px 6px}section h3{font-size:34px;line-height:1.12}
+ .grid,.visit{grid-template-columns:1fr}.grid{gap:14px;margin-top:26px}
+ .card img{height:210px}.visit{padding:30px 24px;gap:22px;border-radius:22px}
+ .visit .book{width:100%;text-align:center}
+ footer{padding:28px 4px 8px}
+ .concept{left:12px;bottom:82px;font-size:9.5px;padding:7px 11px}
+ .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;gap:10px;background:#171717e6;backdrop-filter:blur(12px);border-radius:999px;padding:8px}
+ .mbar a{flex:1;text-align:center;padding:14px 8px;border-radius:999px;font-size:14px;font-weight:700;color:#fff}
+ .mbar a:last-child{background:#c7a266}
+}
 </style></head><body>
 <div class="concept">PRIVATE CONCEPT PREVIEW — NOT THE OFFICIAL SITE</div>
 <div class="frame">
 <nav><div class="logo">TIFFANY <span>AMBER</span></div>
 <div class="menu"><a class="on" href="#">Home</a><a href="#treatments">Services</a><a href="#about">About</a><a href="#visit">Contact</a></div>
 <a class="book" href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">Book Appointment</a></nav>
+<header class="mhero"><img src="https://images.unsplash.com/photo-1600334129128-685c5582fd35?q=80&w=1200&auto=format&fit=crop" alt="Spa therapist treating a client">
+<div class="mhero-in">
+<div class="mrow"><span class="mglass"><i></i>Luxury Salon &amp; Spa</span><span class="mglass"><span class="mstars">★★★★★</span> 4.9</span></div>
+<div class="mspacer"></div>
+<div class="mkicker">Ikoyi · Lagos</div>
+<h1>Luxury Care For <em>Body &amp; Mind</em></h1>
+<p class="msub">Lagos slows down here. 51 treatments, expert hands, and total relaxation at 15 Gerrard Road.</p>
+<div class="mctas"><a class="gold" href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">Book Appointment</a><a class="ghost" href="#treatments">View Pricing</a></div>
+<div class="mstats"><div><b>4.9</b><span>Fresha rating</span></div><div><b>51</b><span>Treatments</span></div><div><b>Ikoyi</b><span>Gerrard Rd</span></div></div>
+</div></header>
+<div class="mwords"><span>Wellness</span><span class="arrow">↗</span><span>Refresh</span><span>Relax</span></div>
 <header class="hero">
 <div><h1>Luxury Care For Body &amp; Mind</h1>
 <p class="sub">Refined salon and spa experience in Ikoyi, where professional care meets comfort, calm, and thoughtful design.</p>
@@ -81,4 +129,6 @@ section h3{font-size:46px;letter-spacing:-.03em;margin:14px 0 10px}.lead{color:#
 <p>Tue–Sat 10am–7pm<br>Sunday 12pm–6pm<br>Monday closed</p></div>
 <div><p>Call +234 908 783 6356<br>Instagram @tiffanyamberspa<br><br><a class="book" href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">Book Appointment</a></p></div></div></section>
 <footer><span>Tiffany Amber Spa — Ikoyi, Lagos</span><span>Concept preview prepared for review. Photos to be replaced with owner's own.</span></footer>
-</div></body></html>
+</div>
+<div class="mbar"><a href="tel:+2349087836356">Call Spa</a><a href="https://www.fresha.com/a/tiffany-amber-spa-lagos-15-gerrard-road-ikoyi-xvc7z38w">Book Appointment</a></div>
+</body></html>
